@@ -1,0 +1,20 @@
+randlee@rand-m5 hexide-bd % cd /Users/randlee/github/atm-bd-sandbox; export ATM_IDENTITY=sand-lead; export ATM_TEAM=atm-bd-san
+dbox; export CLAUDE_CODE_TASK_LIST_ID=atm-bd-sandbox; export BEADS_ACTOR=sand-lead; /opt/homebrew/bin/claude --model haiku --d
+angerously-skip-permissions --agent-id sand-lead@atm-bd-sandbox --agent-name sand-lead --team-name atm-bd-sandbox
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Accessing workspace:
+
+ /Users/randlee/github/atm-bd-sandbox
+
+ Quick safety check: Is this a project you created or one you trust? (Like your own code, a well-known open source project,
+ or work from your team). If not, take a moment to review what's in this folder first.
+
+ Claude Code'll be able to read, edit, and execute files here.
+
+ Security guide
+
+ ❯ No, exit
+   Yes, I trust this folder
+
+ enter to confirm · esc to cancel
