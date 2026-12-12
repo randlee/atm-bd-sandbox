@@ -88,7 +88,7 @@ def main():
     sh("git", "checkout", "-q", "--", "."); sh("git", "clean", "-ffdxq")
     tmp = LOG.parent
     new, old, fresh, upgraded = tmp / "new", tmp / "old", tmp / "fresh", tmp / "upgraded"
-    [sh(sys.executable, "-m", "venv", path) for path in (new, old)] + [sh("git", "init", "-q", path) for path in (fresh, upgraded)]
+    [sh(sys.executable, "-m", "venv", path) for path in (new, old)] + [sh("git", "init", "-q", path) + sh("bd", "init", "--server", "--external", "--server-host", "127.0.0.1", "--server-port", "3308", "--server-user", "skillrx", "--prefix", "sbx", "--database", f"sbx_tmp_{path.name}_{os.getpid()}", "--quiet", cwd=path) for path in (fresh, upgraded)]  # temp beads DBs on this machine's dolt (Rand)
     install(new, v["atm-bd"], tmp)
     if v["atm-bd"] not in sh(new / "bin/atm-bd", "--version"):
         die(f"installed atm-bd is not {v['atm-bd']}")
