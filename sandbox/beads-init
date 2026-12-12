@@ -1,0 +1,14 @@
+#!/bin/sh
+# sandbox/beads-init PORT USER DATABASE REPO...: one bd init in a fresh temp repo outside $HOME (so bd never
+# walks up to ~/.beads), then the same .beads/ copied byte for byte into each REPO: identical setup every time.
+# The server password comes from BEADS_DOLT_PASSWORD. Usage: beads-init --drop PORT USER DATABASE removes it.
+set -eu
+if [ "$1" = --drop ]; then
+  DOLT_CLI_PASSWORD="${BEADS_DOLT_PASSWORD:-}" dolt --host 127.0.0.1 --port "$2" --user "$3" --no-tls sql -q "DROP DATABASE IF EXISTS \`$4\`"
+  exit
+fi
+port=$1 user=$2 db=$3; shift 3
+tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+git init -q "$tmp"
+(cd "$tmp" && bd init --server --external --server-host 127.0.0.1 --server-port "$port" --server-user "$user" --prefix sbx --database "$db" --quiet >/dev/null)
+for repo in "$@"; do rm -rf "$repo/.beads"; cp -R "$tmp/.beads" "$repo/.beads"; done
