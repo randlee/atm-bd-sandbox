@@ -4,3 +4,4 @@ atm-bd = "0.25.5"
 atm-bd-lite = "0.25.5"
 # The stale-file check upgrades from this PyPI release.
 previous = "0.25.3"
+synaptic-canvas = "main"  # branch or tag cloned for sc-gh-stack (atm-bd #248)

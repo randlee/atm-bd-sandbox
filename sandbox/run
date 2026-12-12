@@ -92,6 +92,8 @@ def main():
     new, old, fresh, upgraded = tmp / "new", tmp / "old", tmp / "fresh", tmp / "upgraded"
     [sh(sys.executable, "-m", "venv", path) for path in (new, old)] + [sh("git", "init", "-q", path) for path in (fresh, upgraded)]
     sh(DATA / "beads-init", "3308", "skillrx", DB, fresh, upgraded, REPO)  # one identical .beads/ everywhere; REPO never walks up to ~/.beads
+    sh("git", "clone", "-q", "--depth", "1", "--branch", v["synaptic-canvas"], "https://github.com/randlee/synaptic-canvas.git", sc := tmp / "sc")
+    [sh("python3", sc / "tools/sc-install.py", "install", "sc-gh-stack", "--dest", r / ".claude") for r in (fresh, upgraded, REPO)]  # lite no longer vendors it (atm-bd #248, Rand 23:05)
     install(new, v["atm-bd"], tmp)
     seen = sh(new / "bin/atm-bd", "--version").strip()
     SETUP.append(("atm-bd version", v["atm-bd"], seen, v["atm-bd"] in seen))
