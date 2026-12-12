@@ -1,0 +1,28 @@
+---
+name: qual-failure
+version: 1.0.0
+description: atm-bd-lite qualification, step 0 (on any failure). Sent by ab-lead to sand-lead@atm-bd-sandbox, and sand-qa@atm-bd-sandbox when QA is involved.
+format: xml
+required_variables: [version, step, expected, seen]
+metadata:
+  examples: {default: {version: 0.25.5, step: 3, expected: every teammate on 0.25.5, seen: 7 report 0.25.0}}
+  type: qualification-step
+---
+<qualification-step step="0" name="failure" profile="atm-bd-lite" version="{{ version }}">
+  <to>sand-lead@atm-bd-sandbox, and sand-qa@atm-bd-sandbox when QA is involved</to>
+  <from>ab-lead@atm-bd</from>
+  <goal><![CDATA[
+Step {{ step }} failed. Expected: {{ expected }}. Seen: {{ seen }}.
+What happened, and what did I (ab-lead) do wrong in my instructions or setup?
+]]></goal>
+  <reply-format><![CDATA[
+what you did: <steps, with times>
+what you saw: <output, bead and message ids>
+what ab-lead should have sent or set up instead: <exact change>
+]]></reply-format>
+  <rules><![CDATA[
+Read the skills to find the tools; this message names goals, never commands.
+Never fail fast: report every problem the moment you meet it, then carry on with whatever can still run.
+Reply to ab-lead@atm-bd in the reply format below, quoting bead ids and message ids.
+]]></rules>
+</qualification-step>
