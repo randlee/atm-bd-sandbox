@@ -55,7 +55,8 @@ def lint(repo, everything=False, profile=None):
             if not path.is_file():
                 add(rel, f"recorded by {profile} but missing", f"atm-bd install {profile}")
                 continue
-            if sha(path) != want:
+            user_owned = rel.endswith("/agents/registry.yaml") or (path.name == "policy.toml" and path.parent.parent.name == "skills")  # copied from atm_bd.plugins._warn_local_edits
+            if not user_owned and sha(path) != want:
                 add(rel, f"differs from the {profile} {entry.get('version')} install (hand-edited)", f"edit the profile source and reinstall {profile}")
             by_hash[(rel.split("/", 1)[0], want)].add(profile)
             if re.search(r"(^|/)(formulas|templates)/", rel) and "/skills/" not in f"/{rel}":
