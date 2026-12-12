@@ -1,0 +1,11 @@
+phase = "a"
+team = "atm-bd-sandbox"
+phase-lead = "sand-lead"
+lead = "sand-lead"
+root = "sbx-phase-a"
+plan = "plans/phase-a/phase-a.jsonl"
+integration_branch = "feat/sandbox-harness"
+
+[plugin]
+profile = "atm-bd-lite"
+repo = "randlee/atm-bd-sandbox"
