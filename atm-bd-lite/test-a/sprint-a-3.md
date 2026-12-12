@@ -1,3 +1,7 @@
-hourglass@atm-bd-sandbox
+# Sprint a-3 qualification
 
-Completed by sandel@atm-bd-sandbox after the refusal handoff.
+- Initial assignment: hourglass@atm-bd-sandbox refused; the bead returned open and unassigned.
+- Reassigned to: sandel@atm-bd-sandbox
+- Bead: `sbx-a-3.group-dev`
+- Result: reassigned task completed; ATM task and dev bead closed.
+- Scope: lifecycle qualification only; no product code changes.
