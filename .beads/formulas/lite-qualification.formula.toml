@@ -1,6 +1,6 @@
 formula = "lite-qualification"
-description = """atm-bd-lite qualification script. ab-lead pours it and works each child in order: send exactly the step's message, record the reply on the step's bead, close it. Messages are instructions as a user would give them. They name skills and goals, never tool calls or commands: the agents must read the skills to find the tools, and the skills are what is under test. Every run is identical; only the variables change. The test never fails fast: no agent stops at a failure. Every agent reports every problem it meets as it happens, then carries on with whatever can still run.
-ON ANY FAILURE (a step's Pass line not met, or a step 5 expectation missed): do not guess and do not fix it yourself. Send sand-lead@atm-bd-sandbox, --requires-ack: 'Step <n> failed: <expected> vs <seen>. What happened, and what did I (ab-lead) do wrong in my instructions or setup? Reply with what you did, what you saw, what I should have sent instead, and the bead and message ids.' Send the same question to sand-qa@atm-bd-sandbox when the failure involves QA. Record the replies on the step's bead as the finding, fix the script where it was wrong, and continue if the next step can still run."""
+description = """atm-bd-lite qualification script. ab-lead pours it and works each child in order: render the step's template from qualification/templates/ with sc-compose and send the result unedited, record the reply on the step's bead, close it. Messages are instructions as a user would give them. They name skills and goals, never tool calls or commands: the agents must read the skills to find the tools, and the skills are what is under test. Every run is identical; only the variables change. The test never fails fast: no agent stops at a failure. Every agent reports every problem it meets as it happens, then carries on with whatever can still run.
+ON ANY FAILURE (a step's Pass line not met, or a step 5 expectation missed): do not guess and do not fix it yourself. Render qualification/templates/failure.xml.j2 (version, step, expected, seen) and send it to sand-lead@atm-bd-sandbox, --requires-ack, and to sand-qa@atm-bd-sandbox when the failure involves QA. Record the replies on the step's bead as the finding, fix the script where it was wrong, and continue if the next step can still run."""
 version = 1
 type = "workflow"
 
@@ -22,26 +22,22 @@ Pass: all 8 panes at an input prompt."""
 id = "doctor"
 title = "2. Doctor and acks"
 needs = ["launch"]
-description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
-run atm doctor fix any issues listed and verify all team-mates respond to message --requires-ack.  Send team status to ab-lead@atm-bd when you are ready to start atm-bd-lite qualification testing
-Pass: doctor healthy, 7 acks."""
+description = """ab-lead renders qualification/templates/doctor.xml.j2 (version={{version}}) with sc-compose and sends it to sand-lead@atm-bd-sandbox, --requires-ack.
+Pass: doctor healthy, 7/7 acks."""
 
 [[steps]]
 id = "setup"
 title = "3. Team setup"
 needs = ["doctor"]
-description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
-Install the atm-bd-lite profile, version {{version}}, in this repo and make sure every teammate is running atm-bd {{version}}. Dev work goes to the devs; QA goes to sand-qa. Tell me when the team is set up, or what is stopping you.
-Pass: sand-lead reports the team set up on {{version}}."""
+description = """ab-lead renders qualification/templates/setup.xml.j2 (version={{version}}, dev_agents="sandel, hypnos, loess, hourglass", qa_agent=sand-qa) and sends it to sand-lead@atm-bd-sandbox, --requires-ack.
+Pass: setup ready, every teammate on {{version}}."""
 
 [[steps]]
 id = "plan"
 title = "4. Plan and start the phase (5-minute clock starts)"
 needs = ["setup"]
-description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
-Use /atm-bd --lite planning with these sprints: {{repo}}/qualification/phase-a.md
-Then start the phase and run it to the end. Tell me when it has started.
-Pass: sand-lead reports the phase started."""
+description = """ab-lead renders qualification/templates/plan.xml.j2 (version={{version}}, sprints_file=qualification/phase-a.md, phase=a, minutes=5) and sends it to sand-lead@atm-bd-sandbox, --requires-ack. The 5-minute clock starts at send.
+Pass: phase started, root bead reported."""
 
 [[steps]]
 id = "observe"
@@ -55,13 +51,12 @@ At 5 minutes, a root that is not closed is FAIL."""
 id = "result"
 title = "6. Result"
 needs = ["observe"]
-description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
-Phase a is over. Write the phase result as JSON to {{repo}}/results/v{{version}}/result.json: verdict, elapsed seconds, one row per expectation in qualification/phase-a.md (expected, seen, pass or FAIL, with bead and message ids) and any findings. Then tell me the verdict and every FAIL row.
+description = """ab-lead renders qualification/templates/result.xml.j2 (version={{version}}, phase=a, sprints_file=qualification/phase-a.md, result_path=results/v{{version}}/result.json) and sends it to sand-lead@atm-bd-sandbox, --requires-ack.
 Pass: result.json written."""
 
 [[steps]]
 id = "publish"
 title = "7. Stop and publish"
 needs = ["result"]
-description = """ab-lead sends sand-lead@atm-bd-sandbox: Stop phase a.
+description = """ab-lead renders qualification/templates/stop.xml.j2 (version={{version}}, phase=a) and sends it to sand-lead@atm-bd-sandbox.
 Publish lite's own phase report and sprint reports for phase a, unchanged, under site/reports/v{{version}}/atm-bd-lite/ in atm-bd (PR, QA, green CI). They already show the sprint timeline, each sprint's report and the discrepancies and warnings. No custom report is built."""
