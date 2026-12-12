@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Phase a report</title>
+  <style>
+body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 1100px; padding: 0 1rem; color: #172033; }
+.meta { color: #596579; }
+table { border-collapse: collapse; width: 100%; margin: 1rem 0 2rem; }
+th, td { border: 1px solid #cbd5e1; padding: .55rem; text-align: left; vertical-align: top; }
+.red { color: #991b1b; background: #fee2e2; }
+    h1, h2 { line-height: 1.2; }
+    .track { position: relative; min-width: 420px; height: 1.6rem; background: repeating-linear-gradient(90deg,#f1f5f9 0,#f1f5f9 9.8%,#dbe3ed 10%); }
+    .bar { position: absolute; height: 1.3rem; top: .15rem; overflow: hidden; background: #2563eb; color: white; text-decoration: none; white-space: nowrap; border-radius: 3px; padding-left: .3rem; box-sizing: border-box; }
+    .warn { background: #fff7ed; color: #9a3412; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Phase a report</h1>
+  <p class="meta">Team atm-bd-sandbox · generated 2026-12-12T15:40:53.505598Z · 3 sprints · 5 discrepancies · 0 warnings</p>
+  <h2>Sprint timeline</h2>
+  <table>
+    <thead><tr><th>Sprint</th><th>Status</th><th>First assignment → sprint close</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><a href="sprint-sbx2512-a-1.html">a-1: qualification sprint 1</a><br /><code>sbx2512-a-1</code></th><td>closed</td><td><div class="track"><a class="bar" href="sprint-sbx2512-a-1.html" style="left:5.88%;width:16.51%" title="Dev closes a-1 as completed. Done when 1 assign, claimed, task completed, bead closed.">sbx2512-a-1</a></div></td></tr>
+      <tr><th scope="row"><a href="sprint-sbx2512-a-2.html">a-2: qualification sprint 2</a><br /><code>sbx2512-a-2</code></th><td>closed</td><td><div class="track"><a class="bar" href="sprint-sbx2512-a-2.html" style="left:33.38%;width:12.55%" title="Dev X claims and cancels if atm-bd-lite/test-a/sprint-a-2.md missing (creating it with ASSIGNEE@TEAM), else completes. Done when X claims and cancels, bead returns open and unclaimed, reassigned to Y != X, Y completes, bead closed.">sbx2512-a-2</a></div></td></tr>
+      <tr><th scope="row"><a href="sprint-sbx2512-a-3.html">a-3: qualification sprint 3</a><br /><code>sbx2512-a-3</code></th><td>closed</td><td><div class="track"><a class="bar" href="sprint-sbx2512-a-3.html" style="left:46.0%;width:34.12%" title="Dev X claims and refuses if atm-bd-lite/test-a/sprint-a-3.md missing (creating it with ASSIGNEE@TEAM), else completes. Done when X claims and refuses, bead returns open and unclaimed, reassigned to Y != X, Y completes, bead closed.">sbx2512-a-3</a></div></td></tr>
+    </tbody>
+  </table>
+  <p><a href="all-sprints.html">All sprint task details</a></p>
+  <h2>Discrepancies</h2>
+  <table class="red"><thead><tr><th>Kind</th><th>Bead</th><th>Task</th><th>Detail</th></tr></thead><tbody>
+    <tr><td>task-never-started</td><td>sbx2512-phase-a.end-create_pr</td><td>sbx2512-phase-a.end-create_pr</td><td>task has no start event</td></tr>
+    <tr><td>task-closed-bead-open</td><td>sbx2512-phase-a.end-complete_pr</td><td>sbx2512-phase-a.end-complete_pr</td><td>open</td></tr>
+    <tr><td>task-never-started</td><td>sbx2512-phase-a.end-complete_pr</td><td>sbx2512-phase-a.end-complete_pr</td><td>task has no start event</td></tr>
+    <tr><td>bead-closed-no-task-close</td><td>sbx2512-a-3.group-triage</td><td>sbx2512-a-3.group-triage</td><td>bead is closed without a task close</td></tr>
+    <tr><td>bead-closed-no-task-close</td><td>sbx2512-phase-a.end-land_stack</td><td>sbx2512-phase-a.end-land_stack</td><td>bead is closed without a task close</td></tr>
+  </tbody></table>
+  <h2>Cron warnings</h2>
+  <table class="warn"><thead><tr><th>At</th><th>Code</th><th>Text</th></tr></thead><tbody>
+    <tr><td colspan="3">None</td></tr>
+  </tbody></table>
+</body>
+</html>
