@@ -15,7 +15,7 @@ default = "/Users/randlee/github/atm-bd-sandbox"
 [[steps]]
 id = "launch"
 title = "1. Launch the team"
-description = """ab-lead, in {{repo}}: launch the team with hmux, with {{venv}}/bin first on PATH. Answer any trust or update prompt in the panes.
+description = """ab-lead: install atm-bd {{version}} into its own folder ({{venv}}, e.g. ~/.atm-bd-sandbox/v{{version}}), never over the machine's global atm-bd. Set {{repo}}/.env to ATM_BD_HOME={{venv}} and PATH=$ATM_BD_HOME/bin:$PATH (hmux sources .env in each pane after .zshrc). Check: in a fresh zsh that sources .env, atm-bd --version prints {{version}}. Then run hmux in {{repo}} and answer any trust or update prompt in the panes.
 Pass: all 8 panes at an input prompt."""
 
 [[steps]]
