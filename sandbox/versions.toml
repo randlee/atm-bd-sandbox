@@ -1,6 +1,6 @@
 # Versions under test: GitHub prerelease tags (prerelease/v<version>) installed with /prerelease --install.
 # atm-bd-lite ships inside the atm-bd wheel; its installed skill must report this version.
-atm-bd = "0.25.4"
-atm-bd-lite = "0.25.4"
+atm-bd = "0.25.5"
+atm-bd-lite = "0.25.5"
 # The stale-file check upgrades from this PyPI release.
 previous = "0.25.3"

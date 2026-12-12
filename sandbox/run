@@ -8,7 +8,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 DATA = REPO / "sandbox"
 EXP = tomllib.loads((DATA / "phase-a/expected.toml").read_text())
-TEAM, PIDS = "atm-bd-sandbox", []  # PIDS: only processes this script started
+TEAM, PIDS, SETUP = "atm-bd-sandbox", [], []  # PIDS: only processes this script started; SETUP: non-blocking setup rows
 LOG = Path(tempfile.mkdtemp(prefix="sandbox-")) / "dolt.log"  # dolt sql-server stdout and stderr
 LITE, PHASE_TOML = REPO / ".claude/skills/atm-bd-lite/scripts", REPO / f".atm-bd/phase-{EXP['phase']}.toml"  # lite's report; root from the lead's phase file
 REPORT_DIR = REPO / "site/reports" / REPO.name / f"phase-{EXP['phase']}"
@@ -97,15 +97,15 @@ def main():
     sh(old / "bin/atm-bd", "install", "atm-bd-lite", "--repo", upgraded)
     install(old, v["atm-bd"], tmp)
     sh(old / "bin/atm-bd", "install", "atm-bd-lite", "--repo", upgraded)
-    if (a := tree(fresh)) != (b := tree(upgraded)):
-        die(f"fresh install and upgrade differ: {sorted(set(a.items()) ^ set(b.items()))[:4]}")
+    diff = sorted(set((a := tree(fresh)).items()) ^ set((b := tree(upgraded)).items()))  # recorded, not fatal (Rand)
+    SETUP.append(("fresh = upgrade", "identical trees", "; ".join(f"{k} {h[:8]}" for k, h in diff[:6]) or "identical", not diff))
     if f"version: {v['atm-bd-lite']}\n" not in (fresh / ".claude/skills/atm-bd-lite/SKILL.md").read_text():
         die(f"installed atm-bd-lite is not {v['atm-bd-lite']}")
     env = {**os.environ, "PATH": f"{new / 'bin'}:{os.environ['PATH']}"}
     sh("atm-bd", "install", "atm-bd-lite", "--repo", REPO, env=env)
     sh("atm-bd", "compile", "atm-bd-lite", env=env)
-    if issues := json.loads((REPO / "site/reports/atm-bd-lite/compiler.json").read_text())["issues"]:
-        die(f"atm-bd compile atm-bd-lite: {len(issues)} issues")
+    issues = json.loads((REPO / "site/reports/atm-bd-lite/compiler.json").read_text())["issues"]
+    SETUP.append(("compile", "0 issues", f"{len(issues)} issues", not issues))
     with socket.socket() as probe:  # a free private port; never 3308
         port = probe.bind(("127.0.0.1", 0)) or probe.getsockname()[1]
     sh("dolt", "init", "--name", "sandbox", "--email", "sandbox@localhost", cwd=tmp)
@@ -126,7 +126,7 @@ def main():
             sh("python3", LITE / "lite-phase-collect.py", "--phase", EXP["phase"], "--team", TEAM, "--root", root, "--out", phase_json, env=env)
             closed = (phase := json.loads(phase_json.read_text()))["beads"].get(phase["root"], {}).get("status") == "closed"
     phase_json.exists() or die(f"no phase root in {PHASE_TOML} within {EXP['timeout_minutes']} min"); sh("sh", LITE / "lite-report-render.sh", phase_json, REPORT_DIR, env=env)
-    failures = results(compare(json.loads(phase_json.read_text())), time.monotonic() - start)
+    failures = results(SETUP + compare(json.loads(phase_json.read_text())), time.monotonic() - start)
     teardown(); sh("git", "add", "-f", "results.md", REPORT_DIR)
     sh("git", "commit", "-q", "-m", f"sandbox phase {EXP['phase']}: {failures} failed")
     sh("git", "push", "-q")
