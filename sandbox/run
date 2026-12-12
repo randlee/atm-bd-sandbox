@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """Install the versions under test, run phase a with the team, compare lite's phase report to expected.toml.
 Usage: sandbox/run (full run, exit code = failed checks) | sandbox/run PHASE_JSON (comparison only; the root comes from phase.json)."""
-import hashlib, json, os, re, shutil, socket, subprocess as sp, sys, tempfile, time, tomllib
+import hashlib, json, os, re, shutil, subprocess as sp, sys, tempfile, time, tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 DATA = REPO / "sandbox"
 EXP = tomllib.loads((DATA / "phase-a/expected.toml").read_text())
-TEAM, PIDS = "atm-bd-sandbox", []  # PIDS: only processes this script started
-LOG = Path(tempfile.mkdtemp(prefix="sandbox-")) / "dolt.log"  # dolt sql-server stdout and stderr
-COLLECT, RENDER = ["lite-phase-collect.py", EXP["phase"]], ["lite-report-render.sh", EXP["phase"]]  # ab-lead's report: placeholders
+TEAM, PIDS, SETUP = "atm-bd-sandbox", [], []  # PIDS: only processes this script started; SETUP: non-blocking setup rows
+TMP, DB = Path(tempfile.mkdtemp(prefix="sandbox-")), f"sbx_tmp_{os.getpid()}"  # DB: this run's temp beads DB on this machine's dolt (Rand)
+LITE, PHASE_TOML = REPO / ".claude/skills/atm-bd-lite/scripts", REPO / f".atm-bd/phase-{EXP['phase']}.toml"  # lite's report; root from the lead's phase file
 REPORT_DIR = REPO / "site/reports" / REPO.name / f"phase-{EXP['phase']}"
 def die(message):
-    print(f"sandbox: {message}" + (f" (dolt log: {LOG})" if LOG.exists() else ""), file=sys.stderr)
+    print(f"sandbox: {message}", file=sys.stderr); results(SETUP + [("blocker", "run proceeds", message, False)], 0)
     teardown()
     sys.exit(1)
 def sh(*cmd, cwd=REPO, env=None):
@@ -23,14 +23,14 @@ def sh(*cmd, cwd=REPO, env=None):
     return done.stdout
 def teardown():  # the team through hmux's herdr backend, then each process we started, by its PID
     sys.path.insert(0, str(Path(shutil.which("hmux")).resolve().parent)); import hmux_backend as herdr
-    (ws := herdr.workspace_find_by_label(TEAM)) and herdr.workspace_close(ws); [os.kill(pid, 15) for pid in PIDS]
+    (ws := herdr.workspace_find_by_label(TEAM)) and herdr.workspace_close(ws); [os.kill(pid, 15) for pid in PIDS]; sp.run([DATA / "beads-init", "--drop", "3308", "skillrx", DB])
 def install(venv, version, tmp):  # /prerelease --install, run from atm-bd at the prerelease tag, into this venv
     src = tmp / f"atm-bd-{version}-{venv.name}"
     sh("git", "clone", "-q", "--depth", "1", "-b", f"prerelease/v{version}", "https://github.com/randlee/atm-bd", src)
     sh(venv / "bin/python", ".claude/skills/prerelease/scripts/prerelease.py", "--install", version, cwd=src)
 def tree(root):
     return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in root.rglob("*") if p.is_file() and ".git" not in p.relative_to(root).parts}
+            for p in root.rglob("*") if p.is_file() and ".git" not in p.relative_to(root).parts and p.relative_to(root) != Path(".atm-bd/python")}  # each venv records its own interpreter, by design (arch-ai)
 at = lambda text: datetime.fromisoformat(text) if text else datetime.max.replace(tzinfo=timezone.utc)
 def compare(phase):  # one (name, expected, seen, ok) row per expected.toml check
     sprint, beads = {s["title"]: s for s in phase["sprints"]}, phase["beads"]
@@ -86,48 +86,43 @@ def main():
     if not v["atm-bd"] or not v["atm-bd-lite"]:
         die("versions.toml: set the atm-bd and atm-bd-lite prerelease versions")
     sh("git", "checkout", "-q", "--", "."); sh("git", "clean", "-ffdxq")
-    tmp = LOG.parent
+    tmp = TMP
     new, old, fresh, upgraded = tmp / "new", tmp / "old", tmp / "fresh", tmp / "upgraded"
     [sh(sys.executable, "-m", "venv", path) for path in (new, old)] + [sh("git", "init", "-q", path) for path in (fresh, upgraded)]
+    sh(DATA / "beads-init", "3308", "skillrx", DB, fresh, upgraded, REPO)  # one identical .beads/ everywhere; REPO never walks up to ~/.beads
     install(new, v["atm-bd"], tmp)
-    if v["atm-bd"] not in sh(new / "bin/atm-bd", "--version"):
-        die(f"installed atm-bd is not {v['atm-bd']}")
+    seen = sh(new / "bin/atm-bd", "--version").strip()
+    SETUP.append(("atm-bd version", v["atm-bd"], seen, v["atm-bd"] in seen))
     sh(new / "bin/atm-bd", "install", "atm-bd-lite", "--repo", fresh)
     sh(old / "bin/pip", "install", "-q", f"atm-bd=={v['previous']}")
     sh(old / "bin/atm-bd", "install", "atm-bd-lite", "--repo", upgraded)
     install(old, v["atm-bd"], tmp)
     sh(old / "bin/atm-bd", "install", "atm-bd-lite", "--repo", upgraded)
-    if (a := tree(fresh)) != (b := tree(upgraded)):
-        die(f"fresh install and upgrade differ: {sorted(set(a.items()) ^ set(b.items()))[:4]}")
-    if f"version: {v['atm-bd-lite']}\n" not in (fresh / ".claude/skills/atm-bd-lite/SKILL.md").read_text():
-        die(f"installed atm-bd-lite is not {v['atm-bd-lite']}")
+    diff = sorted(set((a := tree(fresh)).items()) ^ set((b := tree(upgraded)).items()))  # recorded, not fatal (Rand)
+    SETUP.append(("fresh = upgrade", "identical trees", "; ".join(f"{k} {h[:8]}" for k, h in diff[:6]) or "identical", not diff))
+    lite = f"version: {v['atm-bd-lite']}\n" in (fresh / ".claude/skills/atm-bd-lite/SKILL.md").read_text()
+    SETUP.append(("atm-bd-lite version", v["atm-bd-lite"], "match" if lite else "other version in SKILL.md", lite))
     env = {**os.environ, "PATH": f"{new / 'bin'}:{os.environ['PATH']}"}
     sh("atm-bd", "install", "atm-bd-lite", "--repo", REPO, env=env)
     sh("atm-bd", "compile", "atm-bd-lite", env=env)
-    if issues := json.loads((REPO / "site/reports/atm-bd-lite/compiler.json").read_text())["issues"]:
-        die(f"atm-bd compile atm-bd-lite: {len(issues)} issues")
-    with socket.socket() as probe:  # a free private port; never 3308
-        port = probe.bind(("127.0.0.1", 0)) or probe.getsockname()[1]
-    sh("dolt", "init", "--name", "sandbox", "--email", "sandbox@localhost", cwd=tmp)
-    PIDS.append(sp.Popen(["dolt", "sql-server", "-H", "127.0.0.1", "-P", str(port)], cwd=tmp, stdout=LOG.open("w"), stderr=sp.STDOUT).pid)
-    sh("python3", "-c", f"import socket,time\nfor _ in range(60):\n try: socket.create_connection(('127.0.0.1',{port})); break\n except OSError: time.sleep(1)")
-    sh("bd", "init", "--server", "--server-host", "127.0.0.1", "--server-port", port, "--server-user", "root", "--quiet", env=env)
+    issues = json.loads((REPO / "site/reports/atm-bd-lite/compiler.json").read_text())["issues"]
+    SETUP.append(("compile", "0 issues", f"{len(issues)} issues", not issues))
     sh("hmux", env=env)
     for pane in (p for w in tomllib.loads((REPO / ".atm.toml").read_text())["rmux"]["windows"] for p in w["panes"]):
         pids = sp.run(["pgrep", "-f", f"{pane['name']}@{TEAM}"], capture_output=True, text=True).stdout.split()  # PATH check only
         paths = [m.group(1) for pid in pids if (m := re.search(r"\bPATH=(\S+)", sh("ps", "-E", "-ww", "-o", "command=", "-p", pid)))]
-        if not paths or any(v["atm-bd"] not in sh("env", f"PATH={path}", "atm-bd", "--version") for path in paths):
-            die(f"pane {pane['name']} does not resolve atm-bd {v['atm-bd']} (PATH not inherited from hmux)")
+        ok = bool(paths) and all(v["atm-bd"] in sp.run(["env", f"PATH={path}", "atm-bd", "--version"], capture_output=True, text=True).stdout for path in paths)
+        SETUP.append((f"pane {pane['name']} atm-bd", v["atm-bd"], "resolves" if ok else "PATH not inherited from hmux", ok))
     sh("atm", "send", f"{EXP['lead']}@{TEAM}", (DATA / "phase-a/plan.md").read_text().strip(), env=env)
     deadline, closed, phase_json = time.monotonic() + EXP["timeout_minutes"] * 60, False, REPORT_DIR / "phase.json"
     while not closed and time.monotonic() < deadline:  # the phase root, as lite's collect reports it
         time.sleep(EXP["poll_seconds"])
-        sh(*COLLECT, env=env)
-        closed = (phase := json.loads(phase_json.read_text()))["beads"].get(phase["root"], {}).get("status") == "closed"
-    sh(*RENDER, env=env)
-    failures = results(compare(json.loads(phase_json.read_text())), time.monotonic() - start)
-    teardown()
-    sh("git", "add", "-f", "results.md", REPORT_DIR)
+        if root := PHASE_TOML.exists() and tomllib.loads(PHASE_TOML.read_text()).get("plugin", {}).get("root"):
+            sh("python3", LITE / "lite-phase-collect.py", "--phase", EXP["phase"], "--team", TEAM, "--root", root, "--out", phase_json, env=env)
+            closed = (phase := json.loads(phase_json.read_text()))["beads"].get(phase["root"], {}).get("status") == "closed"
+    phase_json.exists() or die(f"no phase root in {PHASE_TOML} within {EXP['timeout_minutes']} min"); sh("sh", LITE / "lite-report-render.sh", phase_json, REPORT_DIR, env=env)
+    failures = results(SETUP + compare(json.loads(phase_json.read_text())), time.monotonic() - start)
+    teardown(); sh("git", "add", "-f", "results.md", REPORT_DIR)
     sh("git", "commit", "-q", "-m", f"sandbox phase {EXP['phase']}: {failures} failed")
     sh("git", "push", "-q")
     return failures
