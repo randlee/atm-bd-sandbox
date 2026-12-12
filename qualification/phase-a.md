@@ -5,6 +5,7 @@ Three sprints, each blocking the next: a-1 -> a-2 -> a-3. QA: sand-qa. Devs: san
 ## Sprint a-1
 Dev task: close a-1 as completed.
 Done when: 1 assign, claimed, task completed, bead closed.
+Run sbx2512: sandel was assigned, claimed the bead, and started the ATM task.
 
 ## Sprint a-2 (blocked by a-1)
 Dev task: if atm-bd-lite/test-a/sprint-a-2.md exists, close a-2 as completed. Otherwise create it containing `$ATM_IDENTITY@$ATM_TEAM` and close a-2 as cancelled.
