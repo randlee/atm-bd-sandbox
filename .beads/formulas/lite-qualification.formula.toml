@@ -1,0 +1,102 @@
+formula = "lite-qualification"
+description = "atm-bd-lite qualification script. ab-lead pours it, then works each child in order: it runs or sends exactly the step's text, records the reply on the bead and closes it. Every run is identical; only the variables change. ON ANY FAILURE (a step's Pass line not met, or a Step 7 expectation missed): do not guess and do not fix it yourself. Send sand-lead@atm-bd-sandbox, --requires-ack: "Step <n> failed: <expected> vs <seen>. What happened? Reply with what you did, what you saw, and the bead and message ids." Send the same question to sand-qa@atm-bd-sandbox when the failure involves a QA bead. Record both replies on the step's bead as the finding, then continue with the next step if it can still run."
+version = 1
+type = "workflow"
+
+[vars.version]
+required = true
+[vars.venv]
+description = "venv whose bin/ holds atm-bd {{version}}"
+required = true
+[vars.repo]
+default = "/Users/randlee/github/atm-bd-sandbox"
+
+[[steps]]
+id = "launch"
+title = "1. Launch the team"
+description = """ab-lead runs, in {{repo}}: PATH={{venv}}/bin:$PATH hmux
+Then answer every pane's trust prompt (Claude: Down Enter; Codex: Down Enter, then Enter).
+Pass: herdr shows all 8 panes at an input prompt."""
+
+[[steps]]
+id = "doctor"
+title = "2. Doctor and acks"
+needs = ["launch"]
+description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
+run atm doctor fix any issues listed and verify all team-mates respond to message --requires-ack.  Send team status to ab-lead@atm-bd when you are ready to start atm-bd-lite qualification testing
+Pass: sand-lead reports doctor healthy and 7 acks."""
+
+[[steps]]
+id = "setup"
+title = "3. Version, install, compile, policy"
+needs = ["doctor"]
+description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
+Qualification setup for atm-bd {{version}}. Run exactly, in {{repo}}, and report each line's output:
+1. Ask every teammate to run atm-bd --version and reply. Every reply must be {{version}}.
+2. atm-bd install atm-bd-lite --repo {{repo}}
+3. atm-bd compile atm-bd-lite   (must report 0 issues)
+4. In .claude/skills/atm-bd-lite/policy.toml set dev_agent = "sandel" and qa_agent = "sand-qa". Change nothing else.
+Reply SETUP OK, or the failing line and its output.
+Pass: SETUP OK."""
+
+[[steps]]
+id = "pour"
+title = "4. Pour the canned plan"
+needs = ["setup"]
+description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
+Pour the qualification plan exactly; do not plan it yourself. In {{repo}} run:
+bd mol pour qual-phase-a --var worktree={{repo}} --var base_commit=$(git rev-parse HEAD)
+Reply with the root bead id it prints and the output of bd list --json | jq length.
+Pass: one root id, 7 beads (root plus 6 steps)."""
+
+[[steps]]
+id = "phase-config"
+title = "5. Phase config"
+needs = ["pour"]
+description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
+Write {{repo}}/.atm-bd/phase-a.toml with exactly this content, putting the root id from step 4 in <ROOT>:
+phase = "a"
+team = "atm-bd-sandbox"
+phase-lead = "sand-lead"
+integration_branch = "develop"
+[plugin]
+profile = "atm-bd-lite"
+root = "<ROOT>"
+repo = "randlee/atm-bd-sandbox"
+Then run: atm-bd verify --phase a. Reply with its output.
+Pass: verify reports no errors."""
+
+[[steps]]
+id = "start"
+title = "6. Start the phase (the 5-minute clock starts here)"
+needs = ["phase-config"]
+description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
+Run: atm-bd start --phase a. Then reply with the output of atm hook list and atm cron list.
+From here, do not assign, claim or close any bead yourself. Devs and QA follow only the assignments the lite hooks and cron send them, and do exactly what each bead's description says.
+Pass: lite hooks and cron are listed. ab-lead notes the start time."""
+
+[[steps]]
+id = "observe"
+title = "7. Observe for 5 minutes"
+needs = ["start"]
+description = """ab-lead takes no action for 5 minutes except reading state: bd list --all --json and the team's atm log, once a minute.
+Expected: a-1-dev assigned and closed; a-1-qa passes; a-2-dev assigned only after a-1-qa closes, cancelled by dev X, reopened and unclaimed, reassigned to a dev Y other than X, completed; a-2-qa passes; a-3 the same with refused; a-3-qa passes; the root closes. No agent is assigned while its previous task is open.
+At 5 minutes: if the root is not closed, the run is FAIL."""
+
+[[steps]]
+id = "result"
+title = "8. Result"
+needs = ["observe"]
+description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
+Run lite's phase collector: python3 .claude/skills/atm-bd-lite/scripts/lite-phase-collect.py --phase a --team atm-bd-sandbox --root <ROOT> --out {{repo}}/results/v{{version}}/phase.json
+Then write {{repo}}/results/v{{version}}/result.json:
+{"profile":"atm-bd-lite","version":"{{version}}","verdict":"PASS|FAIL","seconds":N,"rows":[{"check":"...","expected":"...","seen":"...","result":"pass|FAIL","evidence":"<bead ids, message ids>"}],"findings":[{"title":"...","where":"atm-bd|harness|team","detail":"...","repro":"..."}]}
+One row per check in step 7, plus one per failed step. Reply with the verdict and every FAIL row.
+Pass: result.json written."""
+
+[[steps]]
+id = "publish"
+title = "9. Stop and publish"
+needs = ["result"]
+description = """sand-lead runs: atm-bd stop --phase a.
+ab-lead renders result.json to site/reports/v{{version}}/atm-bd-lite/sandbox.html in atm-bd and opens a PR (QA + green CI)."""

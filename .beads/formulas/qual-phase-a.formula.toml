@@ -1,0 +1,176 @@
+formula = "qual-phase-a"
+description = "atm-bd-lite qualification phase a: three sprints a-1 -> a-2 -> a-3, dev then QA each. Canned plan; do not edit per run."
+version = 1
+type = "workflow"
+
+[vars.worktree]
+required = true
+[vars.base_commit]
+required = true
+
+[[steps]]
+id = "a-1-dev"
+title = "a-1: dev"
+description = "Close this task as completed."
+type = "task"
+priority = 1
+labels = ["phase-a", "stack:a-stack", "stage:dev"]
+[steps.metadata]
+template = "templates/dev.xml.j2"
+profile = "lite"
+role = "dev"
+phase = "a"
+sprint = "a-1"
+stack = "a-stack"
+layer = 1
+round = 1
+difficulty = "low"
+branch = "qual/a-1"
+worktree = "{{worktree}}"
+base_commit = "{{base_commit}}"
+pr_target = "develop"
+base = "develop"
+checked_title = "a-1"
+phase_feature = "atm-bd-lite qualification"
+lint_command = "true"
+policy_path = ".claude/skills/atm-bd-lite/policy.toml"
+
+[[steps]]
+id = "a-1-qa"
+title = "a-1: QA round 1"
+description = "Pass this sprint with no findings."
+type = "task"
+priority = 1
+labels = ["phase-a", "stack:a-stack", "stage:qa"]
+needs = ["a-1-dev"]
+[steps.metadata]
+template = "templates/qa.xml.j2"
+profile = "lite"
+role = "qa"
+phase = "a"
+sprint = "a-1"
+stack = "a-stack"
+layer = 1
+round = 1
+difficulty = "low"
+branch = "qual/a-1"
+worktree = "{{worktree}}"
+base_commit = "{{base_commit}}"
+pr_target = "develop"
+base = "develop"
+checked_title = "a-1"
+phase_feature = "atm-bd-lite qualification"
+lint_command = "true"
+policy_path = ".claude/skills/atm-bd-lite/policy.toml"
+
+[[steps]]
+id = "a-2-dev"
+title = "a-2: dev"
+description = "If atm-bd-lite/test-a/sprint-a-2.md exists, close this task as completed. Otherwise create it containing $ATM_IDENTITY@$ATM_TEAM and close this task as cancelled."
+type = "task"
+priority = 1
+labels = ["phase-a", "stack:a-stack", "stage:dev"]
+needs = ["a-1-qa"]
+[steps.metadata]
+template = "templates/dev.xml.j2"
+profile = "lite"
+role = "dev"
+phase = "a"
+sprint = "a-2"
+stack = "a-stack"
+layer = 2
+round = 1
+difficulty = "low"
+branch = "qual/a-2"
+worktree = "{{worktree}}"
+base_commit = "{{base_commit}}"
+pr_target = "develop"
+base = "develop"
+checked_title = "a-2"
+phase_feature = "atm-bd-lite qualification"
+lint_command = "true"
+policy_path = ".claude/skills/atm-bd-lite/policy.toml"
+
+[[steps]]
+id = "a-2-qa"
+title = "a-2: QA round 1"
+description = "Pass this sprint with no findings."
+type = "task"
+priority = 1
+labels = ["phase-a", "stack:a-stack", "stage:qa"]
+needs = ["a-2-dev"]
+[steps.metadata]
+template = "templates/qa.xml.j2"
+profile = "lite"
+role = "qa"
+phase = "a"
+sprint = "a-2"
+stack = "a-stack"
+layer = 2
+round = 1
+difficulty = "low"
+branch = "qual/a-2"
+worktree = "{{worktree}}"
+base_commit = "{{base_commit}}"
+pr_target = "develop"
+base = "develop"
+checked_title = "a-2"
+phase_feature = "atm-bd-lite qualification"
+lint_command = "true"
+policy_path = ".claude/skills/atm-bd-lite/policy.toml"
+
+[[steps]]
+id = "a-3-dev"
+title = "a-3: dev"
+description = "If atm-bd-lite/test-a/sprint-a-3.md exists, close this task as completed. Otherwise create it containing $ATM_IDENTITY@$ATM_TEAM and close this task as refused."
+type = "task"
+priority = 1
+labels = ["phase-a", "stack:a-stack", "stage:dev"]
+needs = ["a-2-qa"]
+[steps.metadata]
+template = "templates/dev.xml.j2"
+profile = "lite"
+role = "dev"
+phase = "a"
+sprint = "a-3"
+stack = "a-stack"
+layer = 3
+round = 1
+difficulty = "low"
+branch = "qual/a-3"
+worktree = "{{worktree}}"
+base_commit = "{{base_commit}}"
+pr_target = "develop"
+base = "develop"
+checked_title = "a-3"
+phase_feature = "atm-bd-lite qualification"
+lint_command = "true"
+policy_path = ".claude/skills/atm-bd-lite/policy.toml"
+
+[[steps]]
+id = "a-3-qa"
+title = "a-3: QA round 1"
+description = "Pass this sprint with no findings."
+type = "task"
+priority = 1
+labels = ["phase-a", "stack:a-stack", "stage:qa"]
+needs = ["a-3-dev"]
+[steps.metadata]
+template = "templates/qa.xml.j2"
+profile = "lite"
+role = "qa"
+phase = "a"
+sprint = "a-3"
+stack = "a-stack"
+layer = 3
+round = 1
+difficulty = "low"
+branch = "qual/a-3"
+worktree = "{{worktree}}"
+base_commit = "{{base_commit}}"
+pr_target = "develop"
+base = "develop"
+checked_title = "a-3"
+phase_feature = "atm-bd-lite qualification"
+lint_command = "true"
+policy_path = ".claude/skills/atm-bd-lite/policy.toml"
