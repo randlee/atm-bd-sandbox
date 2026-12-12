@@ -30,7 +30,7 @@ def install(venv, version, tmp):  # /prerelease --install, run from atm-bd at th
     sh(venv / "bin/python", ".claude/skills/prerelease/scripts/prerelease.py", "--install", version, cwd=src)
 def tree(root):
     return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in root.rglob("*") if p.is_file() and ".git" not in p.relative_to(root).parts}
+            for p in root.rglob("*") if p.is_file() and ".git" not in p.relative_to(root).parts and p.relative_to(root) != Path(".atm-bd/python")}  # each venv records its own interpreter, by design (arch-ai)
 at = lambda text: datetime.fromisoformat(text) if text else datetime.max.replace(tzinfo=timezone.utc)
 def compare(phase):  # one (name, expected, seen, ok) row per expected.toml check
     sprint, beads = {s["title"]: s for s in phase["sprints"]}, phase["beads"]
