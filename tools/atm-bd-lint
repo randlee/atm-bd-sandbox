@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prototype `atm-bd lint` (hxd-0gcy, Rand 12-11): checks a repo's installed profile files against .atm-bd/installed.toml.
-Usage: atm-bd-lint [REPO] [--json] [--all]. Prints `<path>: <problem>. Fix: <fix>` per finding; exit 1 if any."""
+Usage: atm-bd-lint [REPO] [--profile NAME] [--json] [--all]. Prints `<path>: <problem>. Fix: <fix>` per finding; exit 1 if any."""
 import hashlib, json, re, sys, tomllib
 from collections import defaultdict
 from pathlib import Path
@@ -39,9 +39,13 @@ def references(repo, only=None):
             yield rel, f"agent {name}", name if name in agents else None
 
 
-def lint(repo, everything=False):
+def lint(repo, everything=False, profile=None):
     record = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())["atm-bd"]
     plugins, out = record.get("plugins", {}), []
+    if profile:  # --profile NAME: only that profile's manifest (installed.toml) and its files
+        if profile not in plugins:
+            return [{"path": ".atm-bd/installed.toml", "problem": f"profile {profile} is not installed", "fix": f"atm-bd install {profile}"}]
+        plugins = {profile: plugins[profile]}
     add = lambda path, problem, fix: out.append({"path": path, "problem": problem, "fix": fix})
     by_hash = defaultdict(set)  # (harness, sha) -> profiles
     for profile, entry in plugins.items():
@@ -74,11 +78,13 @@ def lint(repo, everything=False):
 
 
 def main(argv):
-    repo = Path(next((a for a in argv if not a.startswith("--")), ".")).resolve()
+    rest = [a for i, a in enumerate(argv) if not a.startswith("--") and (i == 0 or argv[i - 1] != "--profile")]
+    repo = Path(rest[0] if rest else ".").resolve()
     if not (repo / ".atm-bd/installed.toml").is_file():
         print(f"{repo}: no .atm-bd/installed.toml. Fix: atm-bd install <profile> --repo {repo}", file=sys.stderr)
         return 2
-    found = lint(repo, "--all" in argv)
+    profile = argv[argv.index("--profile") + 1] if "--profile" in argv else None
+    found = lint(repo, "--all" in argv, profile)
     for f in found:
         print(json.dumps(f) if "--json" in argv else f"{f['path']}: {f['problem']}. Fix: {f['fix']}")
     return 1 if found else 0
