@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Phase a run notes</title>
+<h1>Phase a: run notes (atm-bd-lite 0.25.11)</h1>
+<h2>Plan and stack</h2>
+<ul>
+<li>Root sbx-phase-a; sprints sbx-a-1, sbx-a-2, sbx-a-3 (blocks chain). Plan export committed as 7c49dfd on feat/sandbox-harness (local only, not pushed; origin diverged).</li>
+<li>Stack #16 (PRs #8, #14, #15) linked from a-3 worktree; landed with gh stack merge 16 --yes --merge into feat/sandbox-harness as 8166a5d.</li>
+<li>Phase PR #17: feat/sandbox-harness into develop (formula default base). complete_pr held; main not merged.</li>
+</ul>
+<h2>What did not run, and why</h2>
+<ul>
+<li>sbx-phase-a.end-land_stack: its ATM task was terminal from the previous run (ATM_TASK_ALREADY_CLOSED). Landed without the ATM task per ab-lead (01M9N94N4PPP1RY6WJWGHTA8W8). The task was reopened and cancelled at 13:53:14 in this run, which left it terminal.</li>
+<li>a-2 claim-and-cancel and a-3 claim-and-refuse did not run: atm-bd-lite/test-a/sprint-a-2.md and sprint-a-3.md already existed on the integration branch from earlier runs (694d5d9, 403457c), so the dev rule closed both sprints as completed. Reassignment halves are verified.</li>
+<li>Open findings, recorded and not fixed this run: sbx-a-2-f1, sbx-a-3-f1, sbx-phase-a-f1 (leftover markers), sbx-phase-a-f2 (sprint doc line 3 asserts events this phase does not hold). Fix in the clean-start run.</li>
+</ul>
+<h2>Other problems</h2>
+<ul>
+<li>bd doctor could not complete (warning from atm-bd verify and start).</li>
+<li>No lint command documented in the repo; pours used an empty lint_command.</li>
+<li>Sprint metadata (closure_type docs, owned path atm-bd-lite/test-a/, requirements and ADRs NONE, difficulty fast) was authored by the plan owner; the sprint doc had none.</li>
+<li>No kit step links sprint PRs into a stack; the link was run by hand from recipe-link.</li>
+<li>Report branch deviation: the template's reports/phase-a and phase-report-a worktree already existed from the earlier run, so this report uses reports/phase-a-v0.25.11.</li>
+</ul>
+</html>
