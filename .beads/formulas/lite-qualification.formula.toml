@@ -1,5 +1,6 @@
 formula = "lite-qualification"
-description = "atm-bd-lite qualification script. ab-lead pours it, then works each child in order: it sends exactly the step's text (instructions as a user would give them, never tool calls), records the reply on the bead and closes it. Every run is identical; only the variables change. ON ANY FAILURE (a step's Pass line not met, or a Step 5 expectation missed): do not guess and do not fix it yourself. Send sand-lead@atm-bd-sandbox, --requires-ack: 'Step <n> failed: <expected> vs <seen>. What happened, and what did I (ab-lead) do wrong in my instructions or setup? Reply with what you did, what you saw, what I should have sent instead, and the bead and message ids.' Send the same question to sand-qa@atm-bd-sandbox when the failure involves a QA bead. Record both replies on the step's bead as the finding and fix the script where it was wrong, then continue with the next step if it can still run."
+description = """atm-bd-lite qualification script. ab-lead pours it and works each child in order: send exactly the step's message, record the reply on the step's bead, close it. Messages are instructions as a user would give them. They name skills and goals, never tool calls or commands: the agents must read the skills to find the tools, and the skills are what is under test. Every run is identical; only the variables change.
+ON ANY FAILURE (a step's Pass line not met, or a step 5 expectation missed): do not guess and do not fix it yourself. Send sand-lead@atm-bd-sandbox, --requires-ack: 'Step <n> failed: <expected> vs <seen>. What happened, and what did I (ab-lead) do wrong in my instructions or setup? Reply with what you did, what you saw, what I should have sent instead, and the bead and message ids.' Send the same question to sand-qa@atm-bd-sandbox when the failure involves QA. Record the replies on the step's bead as the finding, fix the script where it was wrong, and continue if the next step can still run."""
 version = 1
 type = "workflow"
 
@@ -14,9 +15,8 @@ default = "/Users/randlee/github/atm-bd-sandbox"
 [[steps]]
 id = "launch"
 title = "1. Launch the team"
-description = """ab-lead runs, in {{repo}}: PATH={{venv}}/bin:$PATH hmux
-Then answer every pane's trust prompt (Claude: Down Enter; Codex: Down Enter, then Enter).
-Pass: herdr shows all 8 panes at an input prompt."""
+description = """ab-lead, in {{repo}}: launch the team with hmux, with {{venv}}/bin first on PATH. Answer any trust or update prompt in the panes.
+Pass: all 8 panes at an input prompt."""
 
 [[steps]]
 id = "doctor"
@@ -24,48 +24,39 @@ title = "2. Doctor and acks"
 needs = ["launch"]
 description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
 run atm doctor fix any issues listed and verify all team-mates respond to message --requires-ack.  Send team status to ab-lead@atm-bd when you are ready to start atm-bd-lite qualification testing
-Pass: sand-lead reports doctor healthy and 7 acks."""
+Pass: doctor healthy, 7 acks."""
 
 [[steps]]
 id = "setup"
 title = "3. Team setup"
 needs = ["doctor"]
 description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
-Qualification setup for atm-bd {{version}}. Run exactly, in {{repo}}, and report each line's output:
-1. Ask every teammate to run atm-bd --version and reply. Every reply must be {{version}}.
-2. atm-bd install atm-bd-lite --repo {{repo}}
-3. atm-bd compile atm-bd-lite   (must report 0 issues)
-4. In .claude/skills/atm-bd-lite/policy.toml set dev_agent = "sandel" and qa_agent = "sand-qa". Change nothing else.
-Reply SETUP OK, or the failing line and its output.
-Pass: SETUP OK."""
+Install the atm-bd-lite profile, version {{version}}, in this repo and make sure every teammate is running atm-bd {{version}}. Dev work goes to the devs; QA goes to sand-qa. Tell me when the team is set up, or what is stopping you.
+Pass: sand-lead reports the team set up on {{version}}."""
 
 [[steps]]
-id = "pour"
-title = "4. Plan and start the phase (the 5-minute clock starts here)"
+id = "plan"
+title = "4. Plan and start the phase (5-minute clock starts)"
 needs = ["setup"]
 description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
-Pour the qualification plan exactly; do not plan it yourself. In {{repo}} run:
-bd mol pour qual-phase-a --var worktree={{repo}} --var base_commit=$(git rev-parse HEAD)
-Reply with the root bead id it prints and the output of bd list --json | jq length.
-Pass: one root id, 7 beads (root plus 6 steps)."""
+Use /atm-bd --lite planning with these sprints: {{repo}}/qualification/phase-a.md
+Then start the phase and run it to the end. Tell me when it has started.
+Pass: sand-lead reports the phase started."""
 
 [[steps]]
 id = "observe"
 title = "5. Observe for 5 minutes"
-needs = ["pour"]
-description = """ab-lead takes no action for 5 minutes except reading state: bd list --all --json and the team's atm log, once a minute.
-Expected: a-1-dev assigned and closed; a-1-qa passes; a-2-dev assigned only after a-1-qa closes, cancelled by dev X, reopened and unclaimed, reassigned to a dev Y other than X, completed; a-2-qa passes; a-3 the same with refused; a-3-qa passes; the root closes. No agent is assigned while its previous task is open.
-At 5 minutes: if the root is not closed, the run is FAIL."""
+needs = ["plan"]
+description = """ab-lead sends nothing for 5 minutes and only reads the beads and the team's ATM log.
+Expected: every expectation in qualification/phase-a.md, and the phase root closed.
+At 5 minutes, a root that is not closed is FAIL."""
 
 [[steps]]
 id = "result"
 title = "6. Result"
 needs = ["observe"]
 description = """ab-lead sends sand-lead@atm-bd-sandbox, --requires-ack:
-Run lite's phase collector: python3 .claude/skills/atm-bd-lite/scripts/lite-phase-collect.py --phase a --team atm-bd-sandbox --root <ROOT> --out {{repo}}/results/v{{version}}/phase.json
-Then write {{repo}}/results/v{{version}}/result.json:
-{"profile":"atm-bd-lite","version":"{{version}}","verdict":"PASS|FAIL","seconds":N,"rows":[{"check":"...","expected":"...","seen":"...","result":"pass|FAIL","evidence":"<bead ids, message ids>"}],"findings":[{"title":"...","where":"atm-bd|harness|team","detail":"...","repro":"..."}]}
-One row per check in step 7, plus one per failed step. Reply with the verdict and every FAIL row.
+Phase a is over. Write the phase result as JSON to {{repo}}/results/v{{version}}/result.json: verdict, elapsed seconds, one row per expectation in qualification/phase-a.md (expected, seen, pass or FAIL, with bead and message ids) and any findings. Then tell me the verdict and every FAIL row.
 Pass: result.json written."""
 
 [[steps]]
