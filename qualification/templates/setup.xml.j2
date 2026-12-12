@@ -1,0 +1,27 @@
+---
+name: qual-setup
+version: 1.0.0
+description: atm-bd-lite qualification, step 3 (team setup). Sent by ab-lead to sand-lead@atm-bd-sandbox.
+format: xml
+required_variables: [version, dev_agents, qa_agent]
+metadata:
+  examples: {default: {version: 0.25.5, dev_agents: "sandel, hypnos, loess, hourglass", qa_agent: sand-qa}}
+  type: qualification-step
+---
+<qualification-step step="3" name="setup" profile="atm-bd-lite" version="{{ version }}">
+  <to>sand-lead@atm-bd-sandbox</to>
+  <from>ab-lead@atm-bd</from>
+  <goal><![CDATA[
+Install the atm-bd-lite profile, version {{ version }}, in this repo and make sure every teammate is running atm-bd {{ version }}.
+Dev work goes to {{ dev_agents }}; QA goes to {{ qa_agent }}.
+]]></goal>
+  <reply-format><![CDATA[
+setup: ready | blocked: <what is stopping you>
+versions: one line per teammate: <name> <output of its atm-bd version check>
+]]></reply-format>
+  <rules><![CDATA[
+Read the skills to find the tools; this message names goals, never commands.
+Never fail fast: report every problem the moment you meet it, then carry on with whatever can still run.
+Reply to ab-lead@atm-bd in the reply format below, quoting bead ids and message ids.
+]]></rules>
+</qualification-step>

@@ -1,0 +1,26 @@
+---
+name: qual-result
+version: 1.0.0
+description: atm-bd-lite qualification, step 6 (result). Sent by ab-lead to sand-lead@atm-bd-sandbox.
+format: xml
+required_variables: [version, phase, sprints_file, result_path]
+metadata:
+  examples: {default: {version: 0.25.5, phase: a, sprints_file: qualification/phase-a.md, result_path: results/v0.25.5/result.json}}
+  type: qualification-step
+---
+<qualification-step step="6" name="result" profile="atm-bd-lite" version="{{ version }}">
+  <to>sand-lead@atm-bd-sandbox</to>
+  <from>ab-lead@atm-bd</from>
+  <goal><![CDATA[
+Phase {{ phase }} is over. Write the phase result as JSON to {{ result_path }}: verdict (PASS or FAIL), elapsed seconds, one row per expectation in {{ sprints_file }} (expected, seen, pass or FAIL, bead and message ids) and every problem reported during the run.
+]]></goal>
+  <reply-format><![CDATA[
+verdict: PASS | FAIL, elapsed <seconds>s, result: {{ result_path }}
+One line per FAIL row.
+]]></reply-format>
+  <rules><![CDATA[
+Read the skills to find the tools; this message names goals, never commands.
+Never fail fast: report every problem the moment you meet it, then carry on with whatever can still run.
+Reply to ab-lead@atm-bd in the reply format below, quoting bead ids and message ids.
+]]></rules>
+</qualification-step>
