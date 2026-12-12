@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Install the versions under test, run phase a with the team, compare lite's phase report to expected.toml.
 Usage: sandbox/run (full run, exit code = failed checks) | sandbox/run PHASE_JSON ROOT_BEAD_ID (comparison only)."""
-import hashlib, json, os, signal, socket, subprocess as sp, sys, tempfile, time, tomllib
-from contextlib import suppress
+import hashlib, json, os, re, socket, subprocess as sp, sys, tempfile, time, tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -10,8 +9,8 @@ REPO = Path(__file__).resolve().parent.parent
 DATA = REPO / "sandbox"
 EXP = tomllib.loads((DATA / "phase-a/expected.toml").read_text())
 TEAM, PIDS = "atm-bd-sandbox", []
-REPORT = ["atm-bd", "report", "--phase", EXP["phase"]]  # lite's phase report (collect + render): set when it lands
-REPORT_DIR = REPO / "site/reports/atm-bd-lite" / f"phase-{EXP['phase']}"
+COLLECT, RENDER = ["lite-phase-collect.py", EXP["phase"]], ["lite-report-render.sh", EXP["phase"]]  # ab-lead's report: placeholders
+REPORT_DIR = REPO / "site/reports" / REPO.name / f"phase-{EXP['phase']}"
 def die(message):
     print(f"sandbox: {message}", file=sys.stderr)
     teardown()
@@ -21,9 +20,8 @@ def sh(*cmd, cwd=REPO, env=None):
     if done.returncode:
         die(f"{' '.join(map(str, cmd))} exited {done.returncode}: {(done.stderr or done.stdout).strip()[-300:]}")
     return done.stdout
-def teardown():
-    for pid in PIDS:
-        with suppress(ProcessLookupError): os.kill(pid, signal.SIGTERM)
+def teardown():  # each process we started or found, by its PID
+    PIDS and sp.run(["kill", *map(str, PIDS)], capture_output=True)
 def install(venv, version, tmp):  # /prerelease --install, run from atm-bd at the prerelease tag, into this venv
     src = tmp / f"atm-bd-{version}-{venv.name}"
     sh("git", "clone", "-q", "--depth", "1", "-b", f"prerelease/v{version}", "https://github.com/randlee/atm-bd", src)
@@ -31,18 +29,18 @@ def install(venv, version, tmp):  # /prerelease --install, run from atm-bd at th
 def tree(root):
     return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in root.rglob("*") if p.is_file() and ".git" not in p.relative_to(root).parts}
-def at(text):
-    return datetime.fromisoformat(text) if text else datetime.max.replace(tzinfo=timezone.utc)
-def compare(phase, root_closed):  # one (name, expected, seen, ok) row per expected.toml check
+at = lambda text: datetime.fromisoformat(text) if text else datetime.max.replace(tzinfo=timezone.utc)
+def compare(phase):  # one (name, expected, seen, ok) row per expected.toml check
     sprint, beads = {s["title"]: s for s in phase["sprints"]}, phase["beads"]
+    root_closed = beads.get(phase["root"], {}).get("status") == "closed"
     tasks = sorted(phase["tasks"], key=lambda t: at(t["assigned_at"]))
     dev = lambda name: [t for t in tasks if t["sprint_id"] == sprint.get(name, {}).get("id") and t["role"] == "dev"]
     rows = []
     for check in EXP["check"]:
         if check["kind"] == "order":
             pairs = zip(EXP["sprints"], EXP["sprints"][1:])
-            bad = [f"{b} assigned before {a} closed" for a, b in pairs if not dev(a) or not dev(b)
-                   or at(dev(b)[0]["assigned_at"]) < at(max((h["at"] for h in beads[dev(a)[-1]["bead_id"]]["history"] if h["status"] == "closed"), default=None))]
+            bad = [f"{b} assigned before {a} closed" for a, b in pairs if not dev(a) or not dev(b) or at(dev(b)[0]["assigned_at"])
+                   < at(max((h["at"] for h in beads[dev(a)[-1]["bead_id"]]["history"] if h["status"] == "closed"), default=None))]
         elif check["kind"] == "attempts":
             runs, notes, bad = dev(check["sprint"]), [], len(dev(check["sprint"])) != len(check["outcomes"])
             for i, t in enumerate(runs):
@@ -60,7 +58,7 @@ def compare(phase, root_closed):  # one (name, expected, seen, ok) row per expec
         elif check["kind"] == "qa":
             qa = [t for t in tasks if t["role"] == "qa"]
             open_qa = [t["bead_id"] for t in qa if t["outcome"] != check["outcome"] or beads[t["bead_id"]]["status"] != "closed"]
-            findings = sum("finding" in b["title"].lower() for b in beads.values())
+            findings = sum(check["finding"] in (b["type"], *b["labels"]) for b in beads.values())
             seen = f"{len(qa)} QA, not closed {check['outcome']}: {open_qa or 'none'}, {findings} findings"
             bad = len(qa) != len(EXP["sprints"]) or open_qa or findings
         elif check["kind"] == "exclusive":
@@ -80,9 +78,8 @@ def results(rows, wall):
     (REPO / "results.md").write_text("\n".join(lines) + f"\n\nWall time: {wall:.0f} s\n")
     return sum(not ok for *_, ok in rows)
 def main():
-    if len(sys.argv) == 3:  # comparison only: PHASE_JSON ROOT_BEAD_ID
-        phase = json.loads(Path(sys.argv[1]).read_text())
-        return results(compare(phase, phase["beads"].get(sys.argv[2], {}).get("status") == "closed"), 0)
+    if len(sys.argv) == 2:  # comparison only
+        return results(compare(json.loads(Path(sys.argv[1]).read_text())), 0)
     start, v = time.monotonic(), tomllib.loads((DATA / "versions.toml").read_text())
     if not v["atm-bd"] or not v["atm-bd-lite"]:
         die("versions.toml: set the atm-bd and atm-bd-lite prerelease versions")
@@ -117,15 +114,18 @@ def main():
     sh("bd", "init", "--server", "--server-host", "127.0.0.1", "--server-port", port, "--server-user", "root", "--quiet", env=env)
     sh("hmux", env=env)
     for pane in (p for w in tomllib.loads((REPO / ".atm.toml").read_text())["rmux"]["windows"] for p in w["panes"]):
-        PIDS.extend(int(pid) for pid in sp.run(["pgrep", "-f", f"{pane['name']}@{TEAM}"], capture_output=True, text=True).stdout.split())
+        PIDS.extend(pids := sp.run(["pgrep", "-f", f"{pane['name']}@{TEAM}"], capture_output=True, text=True).stdout.split())
+        paths = [m.group(1) for pid in pids if (m := re.search(r"\bPATH=(\S+)", sh("ps", "-E", "-ww", "-o", "command=", "-p", pid)))]
+        if not paths or any(v["atm-bd"] not in sh("env", f"PATH={path}", "atm-bd", "--version") for path in paths):
+            die(f"pane {pane['name']} does not resolve atm-bd {v['atm-bd']} (PATH not inherited from hmux)")
     sh("atm", "send", f"{EXP['lead']}@{TEAM}", (DATA / "phase-a/plan.md").read_text().strip(), env=env)
-    deadline, closed, phase_file = time.monotonic() + EXP["timeout_minutes"] * 60, False, REPO / f".atm-bd/phase-{EXP['phase']}.toml"
-    while not closed and time.monotonic() < deadline:
+    deadline, closed, phase_json = time.monotonic() + EXP["timeout_minutes"] * 60, False, REPORT_DIR / "phase.json"
+    while not closed and time.monotonic() < deadline:  # the phase root, as lite's collect reports it
         time.sleep(EXP["poll_seconds"])
-        root = phase_file.is_file() and tomllib.loads(phase_file.read_text()).get("plugin", {}).get("root")
-        closed = bool(root) and json.loads(sh("bd", "show", root, "--json", env=env))[0]["status"] == "closed"
-    sh(*REPORT, env=env)
-    failures = results(compare(json.loads((REPORT_DIR / "phase.json").read_text()), closed), time.monotonic() - start)
+        sh(*COLLECT, env=env)
+        closed = (phase := json.loads(phase_json.read_text()))["beads"].get(phase["root"], {}).get("status") == "closed"
+    sh(*RENDER, env=env)
+    failures = results(compare(json.loads(phase_json.read_text())), time.monotonic() - start)
     teardown()
     sh("git", "add", "-f", "results.md", REPORT_DIR)
     sh("git", "commit", "-q", "-m", f"sandbox phase {EXP['phase']}: {failures} failed")

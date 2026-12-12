@@ -36,6 +36,7 @@ expected = "X claims, refused, bead open+unclaimed; sand-lead re-assigns to Y !=
 name = "qa"
 kind = "qa"
 outcome = "pass"
+finding = "finding"  # a bead is a finding when its type or a label equals this
 expected = "every QA bead closed pass, 0 findings"
 
 [[check]]
