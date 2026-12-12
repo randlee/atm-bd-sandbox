@@ -12,11 +12,12 @@ metadata:
   <to>sand-lead@atm-bd-sandbox</to>
   <from>ab-lead@atm-bd</from>
   <goal><![CDATA[
-run atm doctor fix any issues listed and verify all team-mates respond to message --requires-ack.  Send team status to ab-lead@atm-bd when you are ready to start atm-bd-lite qualification testing
+run atm doctor fix any issues listed and verify all team-mates respond to message --requires-ack; each teammate's ack must include the output of `atm-bd --version` run in its own pane.  Send team status to ab-lead@atm-bd when you are ready to start atm-bd-lite qualification testing
 ]]></goal>
   <reply-format><![CDATA[
 doctor: healthy | <issues found and what you fixed>
-acks: <n>/7, one line per teammate: <name> <ack message id>
+acks: <n>/7, one line per teammate: <name> <ack message id> <atm-bd --version from its pane>
+sand-lead: <atm-bd --version from your own pane>
 Wait until every teammate has acked, or 2 minutes have passed, before you reply. Name anyone missing.
 ]]></reply-format>
   <rules><![CDATA[

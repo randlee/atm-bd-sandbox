@@ -15,7 +15,7 @@ default = "/Users/randlee/github/atm-bd-sandbox"
 [[steps]]
 id = "launch"
 title = "1. Launch the team"
-description = """ab-lead: install atm-bd {{version}} into its own folder ({{venv}}, e.g. ~/.atm-bd-sandbox/v{{version}}), never over the machine's global atm-bd. Set {{repo}}/.env to ATM_BD_HOME={{venv}} and PATH=$ATM_BD_HOME/bin:$PATH (hmux sources .env in each pane after .zshrc). Check: in a fresh zsh that sources .env, atm-bd --version prints {{version}}. Then run hmux in {{repo}} and answer any trust or update prompt in the panes.
+description = """ab-lead: install atm-bd {{version}} into its own folder ({{venv}}, e.g. ~/.atm-bd-sandbox/v{{version}}), never over the machine's global atm-bd. Set {{repo}}/.env to ATM_BD_HOME={{venv}} and PATH=$ATM_BD_HOME/bin:$PATH (hmux sources .env in each pane after .zshrc). Check: in a fresh zsh that sources .env, atm-bd --version prints {{version}}. Before hmux: stop the previous team by its herdr workspace id (herdr workspace list, then herdr workspace close <id>); never pkill by pattern. Then run hmux in {{repo}} and answer any trust or update prompt in the panes.
 Pass: all 8 panes at an input prompt."""
 
 [[steps]]
@@ -23,7 +23,7 @@ id = "doctor"
 title = "2. Doctor and acks"
 needs = ["launch"]
 description = """ab-lead renders qualification/templates/doctor.xml.j2 (version={{version}}) with sc-compose and sends it to sand-lead@atm-bd-sandbox, --requires-ack.
-Pass: doctor healthy, 7/7 acks."""
+Pass: doctor healthy, 7/7 acks, and every member's ack (sand-lead's reply included) carries `atm-bd --version` run in its own pane, all 8 printing {{version}}. Any other version = run not started: fix the launch, relaunch, resend."""
 
 [[steps]]
 id = "setup"
