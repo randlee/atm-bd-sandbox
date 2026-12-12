@@ -41,7 +41,11 @@ def compare(phase):  # one (name, expected, seen, ok) row per expected.toml chec
     dev = lambda name: [t for t in tasks if t["sprint_id"] == sprint.get(name, {}).get("id") and t["role"] == "dev"]
     rows = []
     for check in EXP["check"]:
-        if check["kind"] == "attempts":
+        if check["kind"] == "order":
+            pairs = zip(EXP["sprints"], EXP["sprints"][1:])
+            bad = [f"{b} assigned before {a} closed" for a, b in pairs if not dev(a) or not dev(b) or at(dev(b)[0]["assigned_at"])
+                   < at(max((h["at"] for h in beads[dev(a)[-1]["bead_id"]]["history"] if h["status"] == "closed"), default=None))]
+        elif check["kind"] == "attempts":
             runs, notes, bad = dev(check["sprint"]), [], len(dev(check["sprint"])) != len(check["outcomes"])
             for i, t in enumerate(runs):
                 hist, last = beads[t["bead_id"]]["history"], i == len(runs) - 1
@@ -68,7 +72,7 @@ def compare(phase):  # one (name, expected, seen, ok) row per expected.toml chec
             seen, bad = "closed" if root_closed else "open", not root_closed
         else:
             bad = [json.dumps(item) for item in phase[check["field"]]]
-        if check["kind"] in ("exclusive", "empty"):
+        if check["kind"] in ("order", "exclusive", "empty"):
             seen = "; ".join(bad) or "none"
         rows.append((check["name"], check["expected"], seen, not bad))
     return rows

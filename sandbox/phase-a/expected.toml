@@ -2,9 +2,14 @@
 phase = "a"
 lead = "sand-lead"
 qa = "sand-qa"
-sprints = ["a-1"]  # one bead, "declare success" (Rand 23:47)
+sprints = ["a-1", "a-2", "a-3"]  # titles, in blocking order
 poll_seconds = 30
 timeout_minutes = 5
+
+[[check]]
+name = "order"
+kind = "order"
+expected = "a-2's first assign after a-1's bead closed; a-3's after a-2's"
 
 [[check]]
 name = "a-1"
@@ -12,6 +17,20 @@ kind = "attempts"
 sprint = "a-1"
 outcomes = ["completed"]
 expected = "1 assign, claimed, task completed, bead closed"
+
+[[check]]
+name = "a-2"
+kind = "attempts"
+sprint = "a-2"
+outcomes = ["cancelled", "completed"]
+expected = "X claims, cancelled, bead open+unclaimed; sand-lead re-assigns to Y != X, claimed, completed, bead closed"
+
+[[check]]
+name = "a-3"
+kind = "attempts"
+sprint = "a-3"
+outcomes = ["refused", "completed"]
+expected = "X claims, refused, bead open+unclaimed; sand-lead re-assigns to Y != X, claimed, completed, bead closed"
 
 [[check]]
 name = "qa"
