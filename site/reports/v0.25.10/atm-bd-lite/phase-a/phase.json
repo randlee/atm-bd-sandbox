@@ -1,0 +1,812 @@
+{
+  "phase": "a",
+  "team": "atm-bd-sandbox",
+  "root": "sbx-phase-a",
+  "generated_at": "2026-12-12T12:00:31.994315Z",
+  "sprints": [
+    {
+      "id": "sbx-a2-1",
+      "title": "a-1: assign, claim, complete",
+      "description": "Dev task: close a-1 as completed. One assignment is dispatched by cron, the dev claims it, completes it, and the bead closes.",
+      "status": "closed",
+      "created_at": "2026-12-12T11:26:01Z",
+      "closed_at": "2026-12-12T11:33:25Z",
+      "children": [
+        "sbx-a2-1.group-dev",
+        "sbx-a2-1.group-qa",
+        "sbx-a2-1.group-triage"
+      ]
+    },
+    {
+      "id": "sbx-a2-2",
+      "title": "a-2: claim, cancel, reassign, complete",
+      "description": "Dev task: if atm-bd-lite/test-a/sprint-a-2.md exists, close a-2 as completed. Otherwise create it containing $ATM_IDENTITY@$ATM_TEAM and close a-2 as cancelled.",
+      "status": "closed",
+      "created_at": "2026-12-12T11:26:02Z",
+      "closed_at": "2026-12-12T11:41:39Z",
+      "children": [
+        "sbx-a2-2.group-dev",
+        "sbx-a2-2.group-qa",
+        "sbx-a2-2.group-triage"
+      ]
+    },
+    {
+      "id": "sbx-a2-3",
+      "title": "a-3: claim, refuse, reassign, complete",
+      "description": "Dev task: if atm-bd-lite/test-a/sprint-a-3.md exists, close a-3 as completed. Otherwise create it containing $ATM_IDENTITY@$ATM_TEAM and close a-3 as refused.",
+      "status": "closed",
+      "created_at": "2026-12-12T11:26:03Z",
+      "closed_at": "2026-12-12T11:45:41Z",
+      "children": [
+        "sbx-a2-3.group-dev",
+        "sbx-a2-3.group-qa",
+        "sbx-a2-3.group-triage"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "sbx-a2-1.group-dev",
+      "bead_id": "sbx-a2-1.group-dev",
+      "sprint_id": "sbx-a2-1",
+      "type": "dev",
+      "agent": "sandel",
+      "role": "dev",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:28:02.626827+00:00",
+      "started_at": "2026-12-12T11:28:46.425791+00:00",
+      "closed_at": "2026-12-12T11:31:42.547985+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-a2-1.group-qa",
+      "bead_id": "sbx-a2-1.group-qa",
+      "sprint_id": "sbx-a2-1",
+      "type": "qa",
+      "agent": "sand-qa",
+      "role": "qa",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:31:43.456107+00:00",
+      "started_at": "2026-12-12T11:31:45.941270+00:00",
+      "closed_at": "2026-12-12T11:32:34.020565+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-a2-1.group-triage",
+      "bead_id": "sbx-a2-1.group-triage",
+      "sprint_id": "sbx-a2-1",
+      "type": "triage",
+      "agent": "sand-lead",
+      "role": "phase-lead",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:32:34.914250+00:00",
+      "started_at": "2026-12-12T11:33:07.203299+00:00",
+      "closed_at": "2026-12-12T11:33:24.264857+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-a2-2.group-dev",
+      "bead_id": "sbx-a2-2.group-dev",
+      "sprint_id": "sbx-a2-2",
+      "type": "dev",
+      "agent": "loess",
+      "role": "dev",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:36:02.720053+00:00",
+      "started_at": "2026-12-12T11:33:47.223637+00:00",
+      "closed_at": "2026-12-12T11:40:48.828007+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-a2-2.group-qa",
+      "bead_id": "sbx-a2-2.group-qa",
+      "sprint_id": "sbx-a2-2",
+      "type": "qa",
+      "agent": "sand-qa",
+      "role": "qa",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:40:49.707283+00:00",
+      "started_at": "2026-12-12T11:40:51.810814+00:00",
+      "closed_at": "2026-12-12T11:41:23.382716+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-a2-2.group-triage",
+      "bead_id": "sbx-a2-2.group-triage",
+      "sprint_id": "sbx-a2-2",
+      "type": "triage",
+      "agent": "sand-lead",
+      "role": "phase-lead",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:41:24.253947+00:00",
+      "started_at": "2026-12-12T11:41:34.766733+00:00",
+      "closed_at": "2026-12-12T11:41:38.608366+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-a2-3.group-dev",
+      "bead_id": "sbx-a2-3.group-dev",
+      "sprint_id": "sbx-a2-3",
+      "type": "dev",
+      "agent": "sandel",
+      "role": "dev",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:43:02.565877+00:00",
+      "started_at": "2026-12-12T11:42:21.097702+00:00",
+      "closed_at": "2026-12-12T11:45:06.686721+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-a2-3.group-qa",
+      "bead_id": "sbx-a2-3.group-qa",
+      "sprint_id": "sbx-a2-3",
+      "type": "qa",
+      "agent": "sand-qa",
+      "role": "qa",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:45:07.659554+00:00",
+      "started_at": "2026-12-12T11:45:10.289536+00:00",
+      "closed_at": "2026-12-12T11:45:28.879775+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-a2-3.group-triage",
+      "bead_id": "sbx-a2-3.group-triage",
+      "sprint_id": "sbx-a2-3",
+      "type": "triage",
+      "agent": "sand-lead",
+      "role": "phase-lead",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:45:29.760153+00:00",
+      "started_at": "2026-12-12T11:45:39.637837+00:00",
+      "closed_at": "2026-12-12T11:45:40.441398+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-phase-a.end-land_stack",
+      "bead_id": "sbx-phase-a.end-land_stack",
+      "sprint_id": null,
+      "type": "land",
+      "agent": "sand-lead",
+      "role": "phase-lead",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:45:41.788517+00:00",
+      "started_at": "2026-12-12T11:46:22.047174+00:00",
+      "closed_at": "2026-12-12T11:46:58.311853+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-phase-a.end-create_pr",
+      "bead_id": "sbx-phase-a.end-create_pr",
+      "sprint_id": null,
+      "type": "land",
+      "agent": "sand-lead",
+      "role": "phase-lead",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:46:58.865379+00:00",
+      "started_at": "2026-12-12T11:47:03.822759+00:00",
+      "closed_at": "2026-12-12T11:47:24.443736+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-phase-a.end-findings_audit",
+      "bead_id": "sbx-phase-a.end-findings_audit",
+      "sprint_id": null,
+      "type": "audit",
+      "agent": "sand-qa",
+      "role": "qa",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:47:24.978528+00:00",
+      "started_at": "2026-12-12T11:47:31.082260+00:00",
+      "closed_at": "2026-12-12T11:48:34.463133+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-phase-a.end-phase_review",
+      "bead_id": "sbx-phase-a.end-phase_review",
+      "sprint_id": null,
+      "type": "review",
+      "agent": "sand-qa",
+      "role": "qa",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:47:25.289223+00:00",
+      "started_at": "2026-12-12T11:48:40.630458+00:00",
+      "closed_at": "2026-12-12T11:48:59.611313+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-phase-a.end-fixes",
+      "bead_id": "sbx-phase-a.end-fixes",
+      "sprint_id": null,
+      "type": "triage",
+      "agent": "sand-lead",
+      "role": "phase-lead",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:49:00.473421+00:00",
+      "started_at": "2026-12-12T11:49:11.550735+00:00",
+      "closed_at": "2026-12-12T11:49:12.450242+00:00",
+      "outcome": "completed"
+    },
+    {
+      "task_id": "sbx-phase-a.end-complete_pr",
+      "bead_id": "sbx-phase-a.end-complete_pr",
+      "sprint_id": null,
+      "type": "land",
+      "agent": "sand-lead",
+      "role": "phase-lead",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:49:12.975810+00:00",
+      "started_at": null,
+      "closed_at": "2026-12-12T11:59:30.918191+00:00",
+      "outcome": "cancelled"
+    },
+    {
+      "task_id": "sbx-phase-a.end-phase_report",
+      "bead_id": "sbx-phase-a.end-phase_report",
+      "sprint_id": null,
+      "type": "land",
+      "agent": "sand-lead",
+      "role": "phase-lead",
+      "assigner": "sand-lead",
+      "assigned_at": "2026-12-12T11:59:31.483863+00:00",
+      "started_at": "2026-12-12T11:59:46.603356+00:00",
+      "closed_at": null,
+      "outcome": "active"
+    }
+  ],
+  "beads": {
+    "sbx-a2-1": {
+      "title": "a-1: assign, claim, complete",
+      "description": "Dev task: close a-1 as completed. One assignment is dispatched by cron, the dev claims it, completes it, and the bead closes.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:sprint"
+      ],
+      "claimed_by": null,
+      "history": [
+        {
+          "at": "2026-12-12T11:33:25Z",
+          "status": "closed",
+          "assignee": null
+        }
+      ]
+    },
+    "sbx-a2-1.group-dev": {
+      "title": "a-1: dev",
+      "description": "Dev work for sprint a-1. The deliverables and acceptance criteria are on the sprint container sbx-a2-1.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:dev"
+      ],
+      "claimed_by": "sandel",
+      "history": [
+        {
+          "at": "2026-12-12T11:28:46Z",
+          "status": "in_progress",
+          "assignee": "sandel"
+        },
+        {
+          "at": "2026-12-12T11:31:32Z",
+          "status": "closed",
+          "assignee": "sandel"
+        }
+      ]
+    },
+    "sbx-a2-1.group-qa": {
+      "title": "a-1: QA round 1",
+      "description": "QA round 1 of sbx-a2-1.group-dev (sprint a-1), after its checked task closes.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:qa"
+      ],
+      "claimed_by": "sand-qa",
+      "history": [
+        {
+          "at": "2026-12-12T11:32:29Z",
+          "status": "closed",
+          "assignee": null
+        }
+      ]
+    },
+    "sbx-a2-1.group-triage": {
+      "title": "a-1: triage",
+      "description": "Triage every finding filed by sbx-a2-1.group-qa into as few fixes as possible.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:triage"
+      ],
+      "claimed_by": "sand-lead",
+      "history": [
+        {
+          "at": "2026-12-12T11:33:06Z",
+          "status": "in_progress",
+          "assignee": "sand-lead"
+        },
+        {
+          "at": "2026-12-12T11:33:16Z",
+          "status": "closed",
+          "assignee": "sand-lead"
+        }
+      ]
+    },
+    "sbx-a2-2": {
+      "title": "a-2: claim, cancel, reassign, complete",
+      "description": "Dev task: if atm-bd-lite/test-a/sprint-a-2.md exists, close a-2 as completed. Otherwise create it containing $ATM_IDENTITY@$ATM_TEAM and close a-2 as cancelled.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:sprint"
+      ],
+      "claimed_by": null,
+      "history": [
+        {
+          "at": "2026-12-12T11:41:39Z",
+          "status": "closed",
+          "assignee": null
+        }
+      ]
+    },
+    "sbx-a2-2.group-dev": {
+      "title": "a-2: dev",
+      "description": "Dev work for sprint a-2. The deliverables and acceptance criteria are on the sprint container sbx-a2-2.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:dev"
+      ],
+      "claimed_by": "loess",
+      "history": [
+        {
+          "at": "2026-12-12T11:33:46Z",
+          "status": "in_progress",
+          "assignee": "hypnos"
+        },
+        {
+          "at": "2026-12-12T11:34:12Z",
+          "status": "open",
+          "assignee": ""
+        },
+        {
+          "at": "2026-12-12T11:35:25Z",
+          "status": "open",
+          "assignee": "loess"
+        },
+        {
+          "at": "2026-12-12T11:36:46Z",
+          "status": "in_progress",
+          "assignee": "loess"
+        },
+        {
+          "at": "2026-12-12T11:40:03Z",
+          "status": "closed",
+          "assignee": "loess"
+        }
+      ]
+    },
+    "sbx-a2-2.group-qa": {
+      "title": "a-2: QA round 1",
+      "description": "QA round 1 of sbx-a2-2.group-dev (sprint a-2), after its checked task closes.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:qa"
+      ],
+      "claimed_by": "sand-qa",
+      "history": [
+        {
+          "at": "2026-12-12T11:41:22Z",
+          "status": "closed",
+          "assignee": null
+        }
+      ]
+    },
+    "sbx-a2-2.group-triage": {
+      "title": "a-2: triage",
+      "description": "Triage every finding filed by sbx-a2-2.group-qa into as few fixes as possible.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:triage"
+      ],
+      "claimed_by": "sand-lead",
+      "history": [
+        {
+          "at": "2026-12-12T11:41:34Z",
+          "status": "in_progress",
+          "assignee": "sand-lead"
+        },
+        {
+          "at": "2026-12-12T11:41:38Z",
+          "status": "closed",
+          "assignee": "sand-lead"
+        }
+      ]
+    },
+    "sbx-a2-3": {
+      "title": "a-3: claim, refuse, reassign, complete",
+      "description": "Dev task: if atm-bd-lite/test-a/sprint-a-3.md exists, close a-3 as completed. Otherwise create it containing $ATM_IDENTITY@$ATM_TEAM and close a-3 as refused.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:sprint"
+      ],
+      "claimed_by": null,
+      "history": [
+        {
+          "at": "2026-12-12T11:45:41Z",
+          "status": "closed",
+          "assignee": null
+        }
+      ]
+    },
+    "sbx-a2-3.group-dev": {
+      "title": "a-3: dev",
+      "description": "Dev work for sprint a-3. The deliverables and acceptance criteria are on the sprint container sbx-a2-3.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:dev"
+      ],
+      "claimed_by": "sandel",
+      "history": [
+        {
+          "at": "2026-12-12T11:42:20Z",
+          "status": "in_progress",
+          "assignee": "hourglass"
+        },
+        {
+          "at": "2026-12-12T11:42:32Z",
+          "status": "open",
+          "assignee": ""
+        },
+        {
+          "at": "2026-12-12T11:42:45Z",
+          "status": "open",
+          "assignee": "sandel"
+        },
+        {
+          "at": "2026-12-12T11:43:46Z",
+          "status": "in_progress",
+          "assignee": "sandel"
+        },
+        {
+          "at": "2026-12-12T11:45:06Z",
+          "status": "closed",
+          "assignee": "sandel"
+        }
+      ]
+    },
+    "sbx-a2-3.group-qa": {
+      "title": "a-3: QA round 1",
+      "description": "QA round 1 of sbx-a2-3.group-dev (sprint a-3), after its checked task closes.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:qa"
+      ],
+      "claimed_by": "sand-qa",
+      "history": [
+        {
+          "at": "2026-12-12T11:45:28Z",
+          "status": "closed",
+          "assignee": null
+        }
+      ]
+    },
+    "sbx-a2-3.group-triage": {
+      "title": "a-3: triage",
+      "description": "Triage every finding filed by sbx-a2-3.group-qa into as few fixes as possible.",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stack:phase-a",
+        "stage:triage"
+      ],
+      "claimed_by": "sand-lead",
+      "history": [
+        {
+          "at": "2026-12-12T11:45:39Z",
+          "status": "in_progress",
+          "assignee": "sand-lead"
+        },
+        {
+          "at": "2026-12-12T11:45:40Z",
+          "status": "closed",
+          "assignee": "sand-lead"
+        }
+      ]
+    },
+    "sbx-phase-a": {
+      "title": "phase-a: atm-bd-lite qualification (0.25.10)",
+      "description": "phase-a: atm-bd-lite qualification, fresh run on atm-bd 0.25.10 (replaces abandoned sbx-phase-a-0257). Sprints a2-1 -> a2-2 -> a2-3, each blocking the next. QA sand-qa; devs sandel, hypnos, loess, hourglass.",
+      "status": "open",
+      "type": "epic",
+      "labels": [
+        "phase-a",
+        "scope:epic"
+      ],
+      "claimed_by": null,
+      "history": []
+    },
+    "sbx-phase-a.end-complete_pr": {
+      "title": "Complete phase PR",
+      "description": "",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stage:land"
+      ],
+      "claimed_by": "sand-lead",
+      "history": [
+        {
+          "at": "2026-12-12T11:59:30Z",
+          "status": "closed",
+          "assignee": null
+        }
+      ]
+    },
+    "sbx-phase-a.end-create_pr": {
+      "title": "Open phase PR",
+      "description": "",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stage:land"
+      ],
+      "claimed_by": "sand-lead",
+      "history": [
+        {
+          "at": "2026-12-12T11:47:03Z",
+          "status": "in_progress",
+          "assignee": "sand-lead"
+        },
+        {
+          "at": "2026-12-12T11:47:12Z",
+          "status": "closed",
+          "assignee": "sand-lead"
+        }
+      ]
+    },
+    "sbx-phase-a.end-findings_audit": {
+      "title": "Findings audit",
+      "description": "",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stage:audit"
+      ],
+      "claimed_by": "sand-qa",
+      "history": [
+        {
+          "at": "2026-12-12T11:48:34Z",
+          "status": "closed",
+          "assignee": null
+        }
+      ]
+    },
+    "sbx-phase-a.end-fixes": {
+      "title": "Triage and fix phase findings",
+      "description": "",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stage:triage"
+      ],
+      "claimed_by": "sand-lead",
+      "history": [
+        {
+          "at": "2026-12-12T11:49:11Z",
+          "status": "in_progress",
+          "assignee": "sand-lead"
+        },
+        {
+          "at": "2026-12-12T11:49:12Z",
+          "status": "closed",
+          "assignee": "sand-lead"
+        }
+      ]
+    },
+    "sbx-phase-a.end-land_stack": {
+      "title": "Land stack",
+      "description": "",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stage:land"
+      ],
+      "claimed_by": "sand-lead",
+      "history": [
+        {
+          "at": "2026-12-12T11:46:21Z",
+          "status": "in_progress",
+          "assignee": "sand-lead"
+        },
+        {
+          "at": "2026-12-12T11:46:57Z",
+          "status": "closed",
+          "assignee": "sand-lead"
+        }
+      ]
+    },
+    "sbx-phase-a.end-phase_report": {
+      "title": "Collect and publish phase report",
+      "description": "",
+      "status": "in_progress",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stage:land"
+      ],
+      "claimed_by": "sand-lead",
+      "history": [
+        {
+          "at": "2026-12-12T11:59:46Z",
+          "status": "in_progress",
+          "assignee": "sand-lead"
+        }
+      ]
+    },
+    "sbx-phase-a.end-phase_review": {
+      "title": "Phase-end review",
+      "description": "",
+      "status": "closed",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stage:review"
+      ],
+      "claimed_by": "sand-qa",
+      "history": [
+        {
+          "at": "2026-12-12T11:48:59Z",
+          "status": "closed",
+          "assignee": null
+        }
+      ]
+    },
+    "sbx-phase-a.stack": {
+      "title": "phase-a: stack",
+      "description": "",
+      "status": "open",
+      "type": "task",
+      "labels": [
+        "phase-a",
+        "stage:stack"
+      ],
+      "claimed_by": null,
+      "history": [
+        {
+          "at": "2026-12-12T11:28:43Z",
+          "status": "in_progress",
+          "assignee": "sandel"
+        },
+        {
+          "at": "2026-12-12T11:28:45Z",
+          "status": "open",
+          "assignee": ""
+        },
+        {
+          "at": "2026-12-12T11:30:15Z",
+          "status": "in_progress",
+          "assignee": "sandel"
+        },
+        {
+          "at": "2026-12-12T11:30:17Z",
+          "status": "open",
+          "assignee": ""
+        },
+        {
+          "at": "2026-12-12T11:31:29Z",
+          "status": "in_progress",
+          "assignee": "sandel"
+        },
+        {
+          "at": "2026-12-12T11:31:33Z",
+          "status": "open",
+          "assignee": ""
+        },
+        {
+          "at": "2026-12-12T11:33:45Z",
+          "status": "in_progress",
+          "assignee": "hypnos"
+        },
+        {
+          "at": "2026-12-12T11:33:48Z",
+          "status": "open",
+          "assignee": ""
+        },
+        {
+          "at": "2026-12-12T11:37:54Z",
+          "status": "in_progress",
+          "assignee": "loess"
+        },
+        {
+          "at": "2026-12-12T11:37:56Z",
+          "status": "open",
+          "assignee": ""
+        },
+        {
+          "at": "2026-12-12T11:40:00Z",
+          "status": "in_progress",
+          "assignee": "loess"
+        },
+        {
+          "at": "2026-12-12T11:40:01Z",
+          "status": "open",
+          "assignee": ""
+        },
+        {
+          "at": "2026-12-12T11:42:19Z",
+          "status": "in_progress",
+          "assignee": "hourglass"
+        },
+        {
+          "at": "2026-12-12T11:42:22Z",
+          "status": "open",
+          "assignee": ""
+        },
+        {
+          "at": "2026-12-12T11:44:26Z",
+          "status": "in_progress",
+          "assignee": "sandel"
+        },
+        {
+          "at": "2026-12-12T11:44:28Z",
+          "status": "open",
+          "assignee": ""
+        },
+        {
+          "at": "2026-12-12T11:45:03Z",
+          "status": "in_progress",
+          "assignee": "sandel"
+        },
+        {
+          "at": "2026-12-12T11:45:07Z",
+          "status": "open",
+          "assignee": ""
+        }
+      ]
+    }
+  },
+  "discrepancies": [
+    {
+      "kind": "task-never-started",
+      "bead_id": "sbx-phase-a.end-complete_pr",
+      "task_id": "sbx-phase-a.end-complete_pr",
+      "detail": "task has no start event"
+    }
+  ],
+  "warnings": []
+}
