@@ -31,7 +31,7 @@ layout = "tiled"
 name = "sandel"
 command = "codex --no-daemon -c features.hooks=true -c allow_login_shell=false --model gpt-6-luna --yolo"
 dir = "/Users/randlee/github/atm-bd-sandbox"
-env = { SHELL = "/bin/bash", ATM_IDENTITY = "sandel", ATM_TEAM = "atm-bd-sandbox", CLAUDE_CODE_TASK_LIST_ID = "atm-bd-sandbox" }
+env = { ZDOTDIR = "/Users/randlee/github/atm-bd-sandbox/launch/zdotdir", ATM_IDENTITY = "sandel", ATM_TEAM = "atm-bd-sandbox", CLAUDE_CODE_TASK_LIST_ID = "atm-bd-sandbox" }
 
 [[rmux.windows.panes]]
 name = "hypnos"
@@ -43,7 +43,7 @@ env = { ATM_IDENTITY = "hypnos", ATM_TEAM = "atm-bd-sandbox", CLAUDE_CODE_TASK_L
 name = "loess"
 command = "codex --no-daemon -c features.hooks=true -c allow_login_shell=false --model gpt-6-luna --yolo"
 dir = "/Users/randlee/github/atm-bd-sandbox"
-env = { SHELL = "/bin/bash", ATM_IDENTITY = "loess", ATM_TEAM = "atm-bd-sandbox", CLAUDE_CODE_TASK_LIST_ID = "atm-bd-sandbox" }
+env = { ZDOTDIR = "/Users/randlee/github/atm-bd-sandbox/launch/zdotdir", ATM_IDENTITY = "loess", ATM_TEAM = "atm-bd-sandbox", CLAUDE_CODE_TASK_LIST_ID = "atm-bd-sandbox" }
 
 [[rmux.windows.panes]]
 name = "hourglass"
