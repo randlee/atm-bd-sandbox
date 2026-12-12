@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Prototype `atm-bd lint` (hxd-0gcy, Rand 12-11): checks a repo's installed profile files against .atm-bd/installed.toml.
-Usage: atm-bd-lint [REPO] [--json]. Prints `<path>: <problem>. Fix: <fix>` per finding; exit 1 if any."""
+Usage: atm-bd-lint [REPO] [--json] [--all]. Prints `<path>: <problem>. Fix: <fix>` per finding; exit 1 if any."""
 import hashlib, json, re, sys, tomllib
 from collections import defaultdict
 from pathlib import Path
@@ -18,12 +18,14 @@ AGENT = re.compile(r"subagent_type[\"']?\s*[:=]\s*[\"'`]?([a-z][\w-]+)")
 TEXT = (".md", ".j2", ".toml", ".py", ".sh", ".json", ".yaml", ".yml")
 
 
-def references(repo):
+def references(repo, only=None):
     """Every file reference in installed text files: paths (templates, references, scripts, formulas) and subagent names.
     Yields (file, reference, resolved path or None). A path resolves from the file's folder or any folder above it up to the repo."""
     roots = [repo / h for h in HARNESSES if (repo / h).is_dir()]
     files = [p for r in roots for p in r.rglob("*") if p.is_file() and p.suffix in TEXT and "__pycache__" not in p.parts]
     names = {p.name for p in files}
+    if only is not None:  # default scope: files the profiles installed; --all scans every harness file
+        files = [p for p in files if str(p.relative_to(repo)) in only]
     agents = {p.stem for r in roots for p in (r / "agents").glob("*.md")} if roots else set()
     for path in files:
         text, rel = path.read_text(errors="replace"), str(path.relative_to(repo))
@@ -37,7 +39,7 @@ def references(repo):
             yield rel, f"agent {name}", name if name in agents else None
 
 
-def lint(repo):
+def lint(repo, everything=False):
     record = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())["atm-bd"]
     plugins, out = record.get("plugins", {}), []
     add = lambda path, problem, fix: out.append({"path": path, "problem": problem, "fix": fix})
@@ -63,7 +65,7 @@ def lint(repo):
     for (harness, _), profiles in by_hash.items():
         if len(profiles) > 1:
             add(f"{harness}/skills/{{{','.join(sorted(profiles))}}}", "same file installed by several profiles", "install it once under <harness>/skills/atm-beads/")
-    for rel, ref, where in references(repo):
+    for rel, ref, where in references(repo, None if everything else {r for e in plugins.values() for r in e.get("sha256", {})}):
         if where is None:
             add(rel, f"references {ref}, which resolves nowhere", "fix the reference or install what it names")
     if (repo / ".beads/formulas").is_dir() and any((repo / ".beads/formulas").iterdir()):
@@ -76,7 +78,7 @@ def main(argv):
     if not (repo / ".atm-bd/installed.toml").is_file():
         print(f"{repo}: no .atm-bd/installed.toml. Fix: atm-bd install <profile> --repo {repo}", file=sys.stderr)
         return 2
-    found = lint(repo)
+    found = lint(repo, "--all" in argv)
     for f in found:
         print(json.dumps(f) if "--json" in argv else f"{f['path']}: {f['problem']}. Fix: {f['fix']}")
     return 1 if found else 0
