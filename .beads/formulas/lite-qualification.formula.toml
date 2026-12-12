@@ -64,4 +64,7 @@ id = "publish"
 title = "7. Stop and publish"
 needs = ["result"]
 description = """ab-lead sends sand-lead@atm-bd-sandbox: Stop phase a.
-ab-lead renders result.json to site/reports/v{{version}}/atm-bd-lite/sandbox.html in atm-bd and opens a PR (QA + green CI)."""
+ab-lead publishes site/reports/v{{version}}/atm-bd-lite/sandbox.html in atm-bd (PR, QA, green CI). The report shows, in order:
+1. Instructions: every message ab-lead sent, verbatim, with its step, time and message id. This is exactly what the agents were told to do.
+2. Gantt: each sprint bead that was executed, one bar per dev and QA bead from assign to close, with its agent and outcome (completed, cancelled, refused). Read from the beads' history.
+3. Result: result.json's verdict, elapsed time, every row, and the findings with sand-lead's and sand-qa's answers to what ab-lead did wrong."""
