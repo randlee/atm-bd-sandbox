@@ -36,7 +36,7 @@ Pass: setup ready, every teammate on {{version}}."""
 id = "plan"
 title = "4. Plan and start the phase (5-minute clock starts)"
 needs = ["setup"]
-description = """ab-lead renders qualification/templates/plan.xml.j2 (version={{version}}, sprints_file=qualification/phase-a.md, phase=a, minutes=5) and sends it to sand-lead@atm-bd-sandbox, --requires-ack. The 5-minute clock starts at send.
+description = """ab-lead renders qualification/templates/plan.xml.j2 (sand-lead plans and pours with /atm-beads, profile atm-bd-lite) (version={{version}}, sprints_file=qualification/phase-a.md, phase=a, minutes=5) and sends it to sand-lead@atm-bd-sandbox, --requires-ack. The 5-minute clock starts at send.
 Pass: phase started, root bead reported."""
 
 [[steps]]

@@ -1,4 +1,4 @@
-# Phase a: atm-bd-lite qualification, v0.25.5
+# Phase a: atm-bd-lite qualification
 
 Three sprints, each blocking the next: a-1 -> a-2 -> a-3. QA: sand-qa. Devs: sandel, hypnos, loess, hourglass.
 
