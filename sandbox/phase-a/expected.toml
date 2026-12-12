@@ -1,0 +1,62 @@
+# Phase a checks against lite's phase.json. One row per check; `kind` names the comparison in sandbox/run.
+phase = "a"
+lead = "sand-lead"
+qa = "sand-qa"
+sprints = ["a-1", "a-2", "a-3"]  # titles, in blocking order
+poll_seconds = 30
+timeout_minutes = 45
+
+[[check]]
+name = "order"
+kind = "order"
+expected = "a-2's first assign after a-1's bead closed; a-3's after a-2's"
+
+[[check]]
+name = "a-1"
+kind = "attempts"
+sprint = "a-1"
+outcomes = ["completed"]
+expected = "1 assign, claimed, task completed, bead closed"
+
+[[check]]
+name = "a-2"
+kind = "attempts"
+sprint = "a-2"
+outcomes = ["cancelled", "completed"]
+expected = "X claims, cancelled, bead open+unclaimed; sand-lead re-assigns to Y != X, claimed, completed, bead closed"
+
+[[check]]
+name = "a-3"
+kind = "attempts"
+sprint = "a-3"
+outcomes = ["refused", "completed"]
+expected = "X claims, refused, bead open+unclaimed; sand-lead re-assigns to Y != X, claimed, completed, bead closed"
+
+[[check]]
+name = "qa"
+kind = "qa"
+outcome = "pass"
+finding = "finding"  # a bead is a finding when its type or a label equals this
+expected = "every QA bead closed pass, 0 findings"
+
+[[check]]
+name = "no dispatch while a task is open"
+kind = "exclusive"
+expected = "no agent assigned while its previous task is open"
+
+[[check]]
+name = "phase root closed"
+kind = "root"
+expected = "closed"
+
+[[check]]
+name = "warnings"
+kind = "empty"
+field = "warnings"
+expected = "none"
+
+[[check]]
+name = "discrepancies"
+kind = "empty"
+field = "discrepancies"
+expected = "none"
