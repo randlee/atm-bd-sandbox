@@ -90,8 +90,8 @@ def main():
     new, old, fresh, upgraded = tmp / "new", tmp / "old", tmp / "fresh", tmp / "upgraded"
     [sh(sys.executable, "-m", "venv", path) for path in (new, old)] + [sh("git", "init", "-q", path) + sh("bd", "init", "--server", "--external", "--server-host", "127.0.0.1", "--server-port", "3308", "--server-user", "skillrx", "--prefix", "sbx", "--database", f"sbx_tmp_{path.name}_{os.getpid()}", "--quiet", cwd=path) for path in (fresh, upgraded)]  # temp beads DBs on this machine's dolt (Rand)
     install(new, v["atm-bd"], tmp)
-    if v["atm-bd"] not in sh(new / "bin/atm-bd", "--version"):
-        die(f"installed atm-bd is not {v['atm-bd']}")
+    seen = sh(new / "bin/atm-bd", "--version").strip()
+    SETUP.append(("atm-bd version", v["atm-bd"], seen, v["atm-bd"] in seen))
     sh(new / "bin/atm-bd", "install", "atm-bd-lite", "--repo", fresh)
     sh(old / "bin/pip", "install", "-q", f"atm-bd=={v['previous']}")
     sh(old / "bin/atm-bd", "install", "atm-bd-lite", "--repo", upgraded)
@@ -99,8 +99,8 @@ def main():
     sh(old / "bin/atm-bd", "install", "atm-bd-lite", "--repo", upgraded)
     diff = sorted(set((a := tree(fresh)).items()) ^ set((b := tree(upgraded)).items()))  # recorded, not fatal (Rand)
     SETUP.append(("fresh = upgrade", "identical trees", "; ".join(f"{k} {h[:8]}" for k, h in diff[:6]) or "identical", not diff))
-    if f"version: {v['atm-bd-lite']}\n" not in (fresh / ".claude/skills/atm-bd-lite/SKILL.md").read_text():
-        die(f"installed atm-bd-lite is not {v['atm-bd-lite']}")
+    lite = f"version: {v['atm-bd-lite']}\n" in (fresh / ".claude/skills/atm-bd-lite/SKILL.md").read_text()
+    SETUP.append(("atm-bd-lite version", v["atm-bd-lite"], "match" if lite else "other version in SKILL.md", lite))
     env = {**os.environ, "PATH": f"{new / 'bin'}:{os.environ['PATH']}"}
     sh("atm-bd", "install", "atm-bd-lite", "--repo", REPO, env=env)
     sh("atm-bd", "compile", "atm-bd-lite", env=env)
@@ -116,8 +116,8 @@ def main():
     for pane in (p for w in tomllib.loads((REPO / ".atm.toml").read_text())["rmux"]["windows"] for p in w["panes"]):
         pids = sp.run(["pgrep", "-f", f"{pane['name']}@{TEAM}"], capture_output=True, text=True).stdout.split()  # PATH check only
         paths = [m.group(1) for pid in pids if (m := re.search(r"\bPATH=(\S+)", sh("ps", "-E", "-ww", "-o", "command=", "-p", pid)))]
-        if not paths or any(v["atm-bd"] not in sh("env", f"PATH={path}", "atm-bd", "--version") for path in paths):
-            die(f"pane {pane['name']} does not resolve atm-bd {v['atm-bd']} (PATH not inherited from hmux)")
+        ok = bool(paths) and all(v["atm-bd"] in sh("env", f"PATH={path}", "atm-bd", "--version") for path in paths)
+        SETUP.append((f"pane {pane['name']} atm-bd", v["atm-bd"], "resolves" if ok else "PATH not inherited from hmux", ok))
     sh("atm", "send", f"{EXP['lead']}@{TEAM}", (DATA / "phase-a/plan.md").read_text().strip(), env=env)
     deadline, closed, phase_json = time.monotonic() + EXP["timeout_minutes"] * 60, False, REPORT_DIR / "phase.json"
     while not closed and time.monotonic() < deadline:  # the phase root, as lite's collect reports it
