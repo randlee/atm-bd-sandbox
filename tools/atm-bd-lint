@@ -13,6 +13,30 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+PATH = re.compile(r"(?<![\w/:.@-])((?:\.{1,2}/|[\w.-]+/)*[\w.-]+\.(?:j2|md|py|sh|toml|json|ya?ml))(?![\w/])")
+AGENT = re.compile(r"subagent_type[\"']?\s*[:=]\s*[\"'`]?([a-z][\w-]+)")
+TEXT = (".md", ".j2", ".toml", ".py", ".sh", ".json", ".yaml", ".yml")
+
+
+def references(repo):
+    """Every file reference in installed text files: paths (templates, references, scripts, formulas) and subagent names.
+    Yields (file, reference, resolved path or None). A path resolves from the file's folder or any folder above it up to the repo."""
+    roots = [repo / h for h in HARNESSES if (repo / h).is_dir()]
+    files = [p for r in roots for p in r.rglob("*") if p.is_file() and p.suffix in TEXT and "__pycache__" not in p.parts]
+    names = {p.name for p in files}
+    agents = {p.stem for r in roots for p in (r / "agents").glob("*.md")} if roots else set()
+    for path in files:
+        text, rel = path.read_text(errors="replace"), str(path.relative_to(repo))
+        for ref in sorted(set(PATH.findall(text))):
+            base = ref.rsplit("/", 1)[-1]
+            if ref.startswith(("http", "www.")) or any(c in ref for c in "<>{}*$") or base[0] in "-." or ref.endswith(".json") or f"${ref}" in text or f"}}/{ref}" in text:  # $VAR/x: resolved at run time  # .json = run output, not installed
+                continue
+            hits = [d / ref for d in [path.parent, *path.parent.parents] if (d / ref).exists() and repo in [d, *d.parents]]
+            yield rel, ref, hits[0] if hits else (ref if "/" not in ref and ref in names else None)  # a bare name may live elsewhere in the harness
+        for name in sorted(set(AGENT.findall(text)) - {"general", "general-purpose", "fork", "explore", "plan"}):
+            yield rel, f"agent {name}", name if name in agents else None
+
+
 def lint(repo):
     record = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())["atm-bd"]
     plugins, out = record.get("plugins", {}), []
@@ -39,13 +63,9 @@ def lint(repo):
     for (harness, _), profiles in by_hash.items():
         if len(profiles) > 1:
             add(f"{harness}/skills/{{{','.join(sorted(profiles))}}}", "same file installed by several profiles", "install it once under <harness>/skills/atm-beads/")
-    for entry in plugins.values():
-        for rel in entry.get("sha256", {}):
-            path = repo / rel
-            if path.is_file() and path.suffix in (".md", ".j2", ".toml", ".py", ".sh", ".json"):
-                for ref in sorted(set(REF.findall(path.read_text(errors="replace")))):
-                    if not (repo / ref).exists():
-                        add(rel, f"names {ref}, which does not exist", "fix the path or install what it names")
+    for rel, ref, where in references(repo):
+        if where is None:
+            add(rel, f"references {ref}, which resolves nowhere", "fix the reference or install what it names")
     if (repo / ".beads/formulas").is_dir() and any((repo / ".beads/formulas").iterdir()):
         add(".beads/formulas/", "formulas outside the profile skill (Rand 12-11)", "move them to <harness>/skills/<profile>/formulas/")
     return out
