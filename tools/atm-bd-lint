@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Prototype `atm-bd lint` (hxd-0gcy, Rand 12-11): checks a repo's installed profile files against .atm-bd/installed.toml.
+Usage: atm-bd-lint [REPO] [--json]. Prints `<path>: <problem>. Fix: <fix>` per finding; exit 1 if any."""
+import hashlib, json, re, sys, tomllib
+from collections import defaultdict
+from pathlib import Path
+
+HARNESSES = (".claude", ".codex", ".cursor")
+REF = re.compile(r"(?<![\w/])\.(?:claude|codex|cursor)/skills/[A-Za-z0-9_.\-/]*[A-Za-z0-9_]")
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def lint(repo):
+    record = tomllib.loads((repo / ".atm-bd/installed.toml").read_text())["atm-bd"]
+    plugins, out = record.get("plugins", {}), []
+    add = lambda path, problem, fix: out.append({"path": path, "problem": problem, "fix": fix})
+    by_hash = defaultdict(set)  # (harness, sha) -> profiles
+    for profile, entry in plugins.items():
+        hashes = entry.get("sha256", {})
+        for rel, want in hashes.items():
+            path = repo / rel
+            if not path.is_file():
+                add(rel, f"recorded by {profile} but missing", f"atm-bd install {profile}")
+                continue
+            if sha(path) != want:
+                add(rel, f"differs from the {profile} {entry.get('version')} install (hand-edited)", f"edit the profile source and reinstall {profile}")
+            by_hash[(rel.split("/", 1)[0], want)].add(profile)
+            if re.search(r"(^|/)(formulas|templates)/", rel) and "/skills/" not in f"/{rel}":
+                add(rel, "formula or template outside <harness>/skills/", "install it under <harness>/skills/<profile>/")
+        for harness in HARNESSES:  # stale: unrecorded files in the profile's own skill folder
+            skill = repo / harness / "skills" / profile
+            for path in sorted(p for p in skill.rglob("*") if p.is_file() and "__pycache__" not in p.parts) if skill.is_dir() else []:
+                rel = str(path.relative_to(repo))
+                if rel not in hashes:
+                    add(rel, f"in {profile}'s skill folder but not recorded", f"delete it or add it to the {profile} profile")
+    for (harness, _), profiles in by_hash.items():
+        if len(profiles) > 1:
+            add(f"{harness}/skills/{{{','.join(sorted(profiles))}}}", "same file installed by several profiles", "install it once under <harness>/skills/atm-beads/")
+    for entry in plugins.values():
+        for rel in entry.get("sha256", {}):
+            path = repo / rel
+            if path.is_file() and path.suffix in (".md", ".j2", ".toml", ".py", ".sh", ".json"):
+                for ref in sorted(set(REF.findall(path.read_text(errors="replace")))):
+                    if not (repo / ref).exists():
+                        add(rel, f"names {ref}, which does not exist", "fix the path or install what it names")
+    if (repo / ".beads/formulas").is_dir() and any((repo / ".beads/formulas").iterdir()):
+        add(".beads/formulas/", "formulas outside the profile skill (Rand 12-11)", "move them to <harness>/skills/<profile>/formulas/")
+    return out
+
+
+def main(argv):
+    repo = Path(next((a for a in argv if not a.startswith("--")), ".")).resolve()
+    if not (repo / ".atm-bd/installed.toml").is_file():
+        print(f"{repo}: no .atm-bd/installed.toml. Fix: atm-bd install <profile> --repo {repo}", file=sys.stderr)
+        return 2
+    found = lint(repo)
+    for f in found:
+        print(json.dumps(f) if "--json" in argv else f"{f['path']}: {f['problem']}. Fix: {f['fix']}")
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
